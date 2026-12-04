@@ -49,12 +49,11 @@ export const SLOW_QUERIES_SHORTCUTS: readonly Shortcut[] = [
     bindings: [{ key: 'g', cmd: 'slow-queries.sort-regression' }],
   },
   {
-    keys: 'shift+t',
+    keys: 's',
     helpLabel:
       'Static: log tail size (last N lines). Live: profiler sample window (newest system.profile docs — 10k / 25k / 50k / 100k / 250k / custom)',
     footerLabel: 'samples',
-    footerKeys: 'T',
-    bindings: [{ key: 'shift+t', cmd: 'slow-queries.open-tail' }],
+    bindings: [{ key: 's', cmd: 'slow-queries.open-tail' }],
   },
   {
     keys: 'l',
@@ -102,12 +101,12 @@ const sortCountAvgPlanChip: FooterChip = {
 }
 
 const exportChip: FooterChip = { keys: 'x', label: 'export' }
-const tailChip: FooterChip = { keys: 'T', label: 'tail' }
+const tailSizeChip: FooterChip = { keys: 's', label: 'tail size' }
 
 export const SLOW_QUERIES_STATIC_FOOTER: FooterChip[] = [
   ...toFooter([SLOW_QUERIES_SHORTCUTS[0]!]),
   sortCountAvgPlanChip,
-  tailChip,
+  tailSizeChip,
   exportChip,
 ]
 
@@ -116,7 +115,7 @@ export const SLOW_QUERIES_LIVE_FOOTER: FooterChip[] = [
   sortCountAvgPlanChip,
   { keys: '[]', label: 'db' },
   { keys: 'e', label: 'enable' },
-  { keys: 'T', label: 'samples' },
+  { keys: 's', label: 'samples' },
   { keys: 'l', label: 'source' },
   exportChip,
 ]

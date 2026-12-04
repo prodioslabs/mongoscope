@@ -29,14 +29,22 @@ describe('renderMnemonicLabel', () => {
   })
 
   it('returns one plain chunk when the letter is not in the label', () => {
-    const styled = renderMnemonicLabel('samples', 'T')
-    expect(styled.chunks).toEqual([{ __isChunk: true, text: 'samples', attributes: 0 }])
+    const styled = renderMnemonicLabel('tail', 'x')
+    expect(styled.chunks).toEqual([{ __isChunk: true, text: 'tail', attributes: 0 }])
     expect(styled.chunks[0]?.fg).toBeUndefined()
+  })
+
+  it('underlines s in samples and in tail size', () => {
+    const samples = renderMnemonicLabel('samples', 's')
+    expect(underlinedLetters(samples)).toEqual(['s'])
+    const tailSize = renderMnemonicLabel('tail size', 's')
+    expect(underlinedLetters(tailSize)).toEqual(['s'])
+    expect(visibleText(tailSize)).toBe('tail size')
   })
 
   it('returns the label unchanged for non-letter and multi-character keys', () => {
     const label = 'navigate'
-    const keys = ['↑', '↑↓/jk', 'ctrl+k', 'enter', 'esc', 'tab', 'space', '1-5', 'shift+t', 'c/a/p']
+    const keys = ['↑', '↑↓/jk', 'ctrl+k', 'enter', 'esc', 'tab', 'space', '1-5', 'shift+tab', 'c/a/p']
     for (const key of keys) {
       const styled = renderMnemonicLabel(label, key)
       expect(styled.chunks).toEqual([{ __isChunk: true, text: label, attributes: 0 }])
