@@ -45,7 +45,8 @@ Welcome’s `r` is only bound on the Welcome screen. On the Logs tab, `r` is a c
 | `c` / `a` / `p` / `g` | Sort by count / avg ms / plan / regression (`g`: static only; live sorts as 0)              |
 | Enter                 | Details                                                                                     |
 | `i`                   | Jump to Indexes with suggested vs existing index (from details)                             |
-| `s`                   | Static: log tail size. Live: profiler sample window (default `100000`, clamp `1`–`1000000`) |
+| `s`                   | Static: log tail size (clears time range). Live: profiler sample window (default `100000`, clamp `1`–`1000000`) |
+| `b`                   | Static: time range (`now-`/`end-`/absolute/presets; resolves once). Live: switch to Static first                |
 | `[` / `]`             | Cycle databases (Live)                                                                      |
 | `x`                   | Export patterns (JSON / CSV / Markdown)                                                     |
 
@@ -72,10 +73,12 @@ Welcome’s `r` is only bound on the Welcome screen. On the Logs tab, `r` is a c
 
 | Key                         | Action                                                      |
 | --------------------------- | ----------------------------------------------------------- |
-| `space`                     | Follow                                                      |
+| `space`                     | Follow (disabled while a time range is active)              |
 | `/`                         | Search                                                      |
 | `f`                         | Custom filter                                               |
 | `c` / `w` / `r` / `n` / `s` | Category pills (COMMAND / WRITE / REPL / NETWORK / STORAGE) |
+| `b`                         | Static: time range dialog (fixed at apply; does not slide). Live: switch to Static first |
+| `x`                         | Clear active time range (Static, when a range is set)       |
 | `l`                         | Toggle Static / Live (when a connection is selected)        |
 
 ## Query Detail

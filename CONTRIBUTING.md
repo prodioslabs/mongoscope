@@ -55,7 +55,7 @@ The TUI needs a real interactive terminal. Piped or non-TTY runs do not render.
 | `src/query-patterns/`                                                                 | Slow-query grouping by shape                                 |
 | `src/connections/`                                                                    | Saved connections and credential storage                     |
 | `src/live-connection/`                                                                | Shared MongoDB client for live tabs                          |
-| `src/live-ops/`, `src/replication/`, `src/indexes/`, `src/profiler/`, `src/log-tail/` | Domain logic for each tab                                    |
+| `src/live-ops/`, `src/replication/`, `src/indexes/`, `src/profiler/`, `src/log-tail/`, `src/log-time-range/` | Domain logic for each tab                                    |
 | `src/lib/`                                                                            | Pure helpers shared across domains                           |
 | `docs/`                                                                               | Documentation site (Next.js + Fumadocs)                      |
 | `scripts/`                                                                            | Build, benchmark, and version-pin scripts                    |
