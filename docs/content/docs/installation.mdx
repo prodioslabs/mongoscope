@@ -99,14 +99,6 @@ install -m 755 mongoscope ~/.local/bin/mongoscope
 
 Only Windows x86_64 is published; there is no Windows ARM64 build. The curl installer does not run on Windows. The zip contains a single `mongoscope.exe` at its root. Every Windows command below uses the same install folder: `%LOCALAPPDATA%\Programs\mongoscope`.
 
-<!--
-  Unverified on a real Windows machine: Expand-Archive folder creation,
-  User Path Get/SetEnvironmentVariable, case-insensitive PATH membership
-  (including trailing-backslash variants), new terminals picking up Path,
-  mongoscope.exe --version, Get-FileHash / Select-String, overwrite after
-  quit, Remove-Item -Recurse, and whether Windows shows a download warning.
--->
-
 1. Download `mongoscope_<version>_windows_amd64.zip` from [GitHub Releases](https://github.com/prodioslabs/mongoscope/releases). For the checksum step, also download `checksums.txt` from the same release.
 
 Windows may show a warning for an unsigned download. Compare the zip against `checksums.txt` from the same release to verify it.
