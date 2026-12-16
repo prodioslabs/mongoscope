@@ -36,7 +36,9 @@ import { severityColor, type Severity } from '../../../lib/text-table-content'
 import { whenNotEditing } from '../../../lib/when-not-editing'
 import { useEnableProfiling, useProfilerSlowQueriesSnapshot } from '../../../queries/slow-queries'
 import {
+  SLOW_QUERIES_CYCLE_DATABASE_KEYS,
   SLOW_QUERIES_LIVE_FOOTER,
+  SLOW_QUERIES_OPEN_TAIL_KEYS,
   SLOW_QUERIES_SHORTCUTS,
   SLOW_QUERIES_STATIC_FOOTER,
   toBindings,
@@ -1158,7 +1160,7 @@ function LiveSlowQueriesDashboard({ snapshot, isPending }: LiveSlowQueriesDashbo
       <box paddingLeft={1} paddingRight={1} flexShrink={0} gap={0}>
         <text
           content={displayText(
-            `db ${database || '—'} · ${formatProfilingChip(profiling)} · samples ${formatLogTailPreset(profilerFetchLimit)} · s change · [] cycle db`,
+            `db ${database || '—'} · ${formatProfilingChip(profiling)} · samples ${formatLogTailPreset(profilerFetchLimit)} · ${SLOW_QUERIES_OPEN_TAIL_KEYS} change · ${SLOW_QUERIES_CYCLE_DATABASE_KEYS} cycle db`,
           )}
           fg={theme.textMuted}
         />

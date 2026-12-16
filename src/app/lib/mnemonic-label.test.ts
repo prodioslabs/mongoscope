@@ -44,7 +44,18 @@ describe('renderMnemonicLabel', () => {
 
   it('returns the label unchanged for non-letter and multi-character keys', () => {
     const label = 'navigate'
-    const keys = ['↑', '↑↓/jk', 'ctrl+k', 'enter', 'esc', 'tab', 'space', '1-5', 'shift+tab', 'c/a/p']
+    const keys = [
+      '↑',
+      '↑↓/jk',
+      'ctrl+k',
+      'enter',
+      'esc',
+      'tab',
+      'space',
+      '1-5',
+      'shift+tab',
+      'c/a/p',
+    ]
     for (const key of keys) {
       const styled = renderMnemonicLabel(label, key)
       expect(styled.chunks).toEqual([{ __isChunk: true, text: label, attributes: 0 }])
