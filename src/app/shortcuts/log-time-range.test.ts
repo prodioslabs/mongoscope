@@ -3,6 +3,8 @@ import { LOGS_SHORTCUTS } from './logs'
 import {
   LOG_TIME_RANGE_CLEAR_SHORTCUT,
   LOG_TIME_RANGE_DIALOG_FOOTER,
+  LOG_TIME_RANGE_DIALOG_HINT,
+  LOG_TIME_RANGE_DIALOG_SHORTCUTS,
   LOG_TIME_RANGE_OPEN_SHORTCUT,
 } from './log-time-range'
 import { SLOW_QUERIES_SHORTCUTS, toBindings } from './index'
@@ -35,6 +37,17 @@ describe('log time range shortcuts', () => {
     expect(keys).not.toContain('n')
     expect(keys).not.toContain('l')
     expect(keys).not.toContain('z')
+  })
+
+  it('dialog bindings and hint derive from shortcut module', () => {
+    const bindings = toBindings(LOG_TIME_RANGE_DIALOG_SHORTCUTS)
+    expect(bindings).toContainEqual({ key: 'tab', cmd: 'log-time-range.row-next' })
+    expect(bindings).toContainEqual({ key: 'x', cmd: 'log-time-range.clear' })
+    expect(bindings).toContainEqual({ key: 'enter', cmd: 'log-time-range.apply' })
+    expect(bindings).toContainEqual({ key: 'escape', cmd: 'log-time-range.cancel' })
+    expect(LOG_TIME_RANGE_DIALOG_HINT).toBe(
+      'tab rows · ←→ change · enter apply · x clear · esc cancel',
+    )
   })
 
   it('help text does not claim Grafana parity', () => {

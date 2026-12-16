@@ -25,7 +25,7 @@ import {
 } from '../lib/elevated-log-access'
 import { useLogTailStore } from './log-tail'
 
-export type LogTimeRangeMeta = {
+type LogTimeRangeMeta = {
   untimedLineCount: number
   truncatedByByteCap: boolean
   emptyMatch: boolean

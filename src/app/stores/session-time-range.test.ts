@@ -28,7 +28,9 @@ async function writeFixture(lines: string[]): Promise<string> {
   return path
 }
 
-function applied(partial: Partial<AppliedLogTimeRange> & Pick<AppliedLogTimeRange, 'fromMs' | 'toMs'>): AppliedLogTimeRange {
+function applied(
+  partial: Partial<AppliedLogTimeRange> & Pick<AppliedLogTimeRange, 'fromMs' | 'toMs'>,
+): AppliedLogTimeRange {
   return {
     fromExpression: partial.fromExpression ?? 'end-1h',
     toExpression: partial.toExpression ?? 'end',

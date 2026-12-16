@@ -35,6 +35,7 @@ import {
   LOGS_FOOTER,
   LOGS_RANGE_ACTIVE_FOOTER,
   LOGS_SHORTCUTS,
+  LOGS_TOGGLE_SOURCE_KEYS,
   toBindings,
 } from '../../../shortcuts'
 import { useLiveConnection } from '../../../stores/live-connection'
@@ -45,10 +46,7 @@ import { type Theme } from '../../../theme'
 import { DataTextTable } from '../../data-text-table'
 import { DbSelector } from '../../db-selector'
 import { useFooterKeybindings, useFooterStatus } from '../../footer-keybindings'
-import {
-  LOG_TIME_RANGE_ANCHOR_HINT_KEY,
-  LogTimeRangeDialog,
-} from '../../log-time-range-dialog'
+import { LOG_TIME_RANGE_ANCHOR_HINT_KEY, LogTimeRangeDialog } from '../../log-time-range-dialog'
 
 /** Rows reserved for chrome when sizing the table (static file source). */
 const LOGS_CHROME_ROWS_STATIC = 14
@@ -99,16 +97,13 @@ export function LogsTab() {
     [logStore, rangeActive],
   )
 
-  useEffect(
-    function cleanupLogsStatusTimer() {
-      return function disposeLogsStatusTimer() {
-        if (statusTimerRef.current != null) {
-          clearTimeout(statusTimerRef.current)
-        }
+  useEffect(function cleanupLogsStatusTimer() {
+    return function disposeLogsStatusTimer() {
+      if (statusTimerRef.current != null) {
+        clearTimeout(statusTimerRef.current)
       }
-    },
-    [],
-  )
+    }
+  }, [])
 
   function showTransientStatus(message: string) {
     setTransientStatus(message)
@@ -158,7 +153,9 @@ export function LogsTab() {
             name: 'log-time-range.open',
             run() {
               if (logsSource === 'live') {
-                showTransientStatus('time range applies to static logs — press l for Static')
+                showTransientStatus(
+                  `time range applies to static logs — press ${LOGS_TOGGLE_SOURCE_KEYS} for Static`,
+                )
                 return
               }
               setTimeRangeDialogOpen(true)
@@ -290,11 +287,7 @@ export function LogsTab() {
         overrideLines={rangedLines}
         rangeLabel={
           logTimeRange != null
-            ? formatActiveRangeLabel(
-                logTimeRange.fromMs,
-                logTimeRange.toMs,
-                logTimeRange.zone,
-              )
+            ? formatActiveRangeLabel(logTimeRange.fromMs, logTimeRange.toMs, logTimeRange.zone)
             : null
         }
         emptyRangeMessage={
@@ -678,10 +671,7 @@ function LogsView({
         </box>
         {mode === 'live' ? <text content={GET_LOG_FIDELITY_NOTE} fg={theme.warning} /> : null}
         {rangeLabel != null ? (
-          <text
-            content={displayText(`range ${rangeLabel} · does not slide`)}
-            fg={theme.primary}
-          />
+          <text content={displayText(`range ${rangeLabel} · does not slide`)} fg={theme.primary} />
         ) : null}
       </box>
 

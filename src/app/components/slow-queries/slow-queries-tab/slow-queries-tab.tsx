@@ -47,6 +47,7 @@ import {
   SLOW_QUERIES_OPEN_TAIL_KEYS,
   SLOW_QUERIES_SHORTCUTS,
   SLOW_QUERIES_STATIC_FOOTER,
+  SLOW_QUERIES_TOGGLE_SOURCE_KEYS,
   toBindings,
 } from '../../../shortcuts'
 import { useLiveConnection } from '../../../stores/live-connection'
@@ -1221,7 +1222,9 @@ function LiveSlowQueriesDashboard({ snapshot, isPending }: LiveSlowQueriesDashbo
           {
             name: 'log-time-range.open',
             run() {
-              showTransientStatus('time range applies to static logs — press l for Static')
+              showTransientStatus(
+                `time range applies to static logs — press ${SLOW_QUERIES_TOGGLE_SOURCE_KEYS} for Static`,
+              )
             },
           },
           {

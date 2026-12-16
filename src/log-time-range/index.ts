@@ -13,14 +13,9 @@ export { TIME_BOUND_ACCEPTED_FORMS, TIME_RANGE_BOUNDARY_RULE, TIME_RANGE_PRESETS
 export { parseTimeBoundInput } from './parse-bound'
 export {
   formatActiveRangeLabel,
-  formatCoverageSpan,
   formatDateTimeInZone,
-  formatDateTimeShortInZone,
-  formatLocalDateTime,
-  formatLocalDateTimeShort,
   formatNoLinesInRangeMessage,
   formatResolvedPreview,
-  formatShortTimeZoneName,
   formatUtcIso,
 } from './format'
 export { resolvePreset } from './presets'

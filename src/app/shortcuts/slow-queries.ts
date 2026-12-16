@@ -108,6 +108,8 @@ export const SLOW_QUERIES_OPEN_TAIL_KEYS = openTailShortcut.keys
 /** Display key for live db cycle (status chips, footers). */
 export const SLOW_QUERIES_CYCLE_DATABASE_KEYS =
   cycleDatabaseShortcut.footerKeys ?? cycleDatabaseShortcut.keys
+/** Display key for Static ↔ Live toggle (status chips). */
+export const SLOW_QUERIES_TOGGLE_SOURCE_KEYS = sourceShortcut.keys
 
 const sortCountAvgPlanChip: FooterChip = {
   keys: 'c/a/p/g',

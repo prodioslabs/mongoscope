@@ -23,7 +23,13 @@ import {
 import { displayText } from '../../../lib/display-text'
 import { type AppKeymapMode } from '../../lib/keymap-mode'
 import { whenNotEditing } from '../../lib/when-not-editing'
-import { LOG_TIME_RANGE_DIALOG_FOOTER } from '../../shortcuts/log-time-range'
+import {
+  LOG_TIME_RANGE_DIALOG_EDITING_SHORTCUTS,
+  LOG_TIME_RANGE_DIALOG_FOOTER,
+  LOG_TIME_RANGE_DIALOG_HINT,
+  LOG_TIME_RANGE_DIALOG_SHORTCUTS,
+} from '../../shortcuts/log-time-range'
+import { toBindings } from '../../shortcuts/types'
 import { useFooter } from '../../stores/footer'
 import { useTheme } from '../../stores/theme'
 import { Dialog } from '../ui/dialog'
@@ -396,18 +402,7 @@ export function LogTimeRangeDialog({
             },
           },
         ],
-        bindings: [
-          { key: 'shift+tab', cmd: 'log-time-range.row-prev' },
-          { key: 'tab', cmd: 'log-time-range.row-next' },
-          { key: 'up', cmd: 'log-time-range.row-prev' },
-          { key: 'down', cmd: 'log-time-range.row-next' },
-          { key: 'left', cmd: 'log-time-range.sel-prev' },
-          { key: 'right', cmd: 'log-time-range.sel-next' },
-          { key: 'x', cmd: 'log-time-range.clear' },
-          { key: 'return', cmd: 'log-time-range.apply' },
-          { key: 'enter', cmd: 'log-time-range.apply' },
-          { key: 'escape', cmd: 'log-time-range.cancel' },
-        ],
+        bindings: toBindings(LOG_TIME_RANGE_DIALOG_SHORTCUTS),
       }
     },
     [coverageError, isPending, notEditing, open, renderer],
@@ -472,12 +467,7 @@ export function LogTimeRangeDialog({
             },
           },
         ],
-        bindings: [
-          { key: 'escape', cmd: 'log-time-range.blur' },
-          { key: 'tab', cmd: 'log-time-range.blur' },
-          { key: 'return', cmd: 'log-time-range.submit-while-editing' },
-          { key: 'enter', cmd: 'log-time-range.submit-while-editing' },
-        ],
+        bindings: toBindings(LOG_TIME_RANGE_DIALOG_EDITING_SHORTCUTS),
       }
     },
     [coverageError, isPending, notEditing, open, renderer],
@@ -599,12 +589,7 @@ export function LogTimeRangeDialog({
         ) : null}
 
         {error != null ? <text content={displayText(error)} fg={theme.error} /> : null}
-        <text
-          content={
-            isPending ? 'updating…' : 'tab rows · ←→ change · enter apply · x clear · esc cancel'
-          }
-          fg={theme.textMuted}
-        />
+        <text content={isPending ? 'updating…' : LOG_TIME_RANGE_DIALOG_HINT} fg={theme.textMuted} />
         <text
           content={displayText('Range is fixed at apply — it does not slide with the clock.')}
           fg={theme.textMuted}

@@ -29,7 +29,7 @@ export function formatDateTimeInZone(ms: number, zone: TimeZoneMode): string {
 }
 
 /** Compact chip label: `MM-DD HH:mm`. */
-export function formatDateTimeShortInZone(ms: number, zone: TimeZoneMode): string {
+function formatDateTimeShortInZone(ms: number, zone: TimeZoneMode): string {
   if (!Number.isFinite(ms)) {
     return '—'
   }
@@ -56,23 +56,6 @@ export function formatUtcIso(ms: number): string {
   return new Date(ms).toISOString()
 }
 
-/** @deprecated Prefer formatDateTimeInZone — kept for callers during migration. */
-export function formatLocalDateTime(ms: number): string {
-  return formatDateTimeInZone(ms, 'local')
-}
-
-/** @deprecated Prefer formatDateTimeShortInZone. */
-export function formatLocalDateTimeShort(ms: number): string {
-  return formatDateTimeShortInZone(ms, 'local')
-}
-
-export function formatShortTimeZoneName(ms: number = Date.now()): string {
-  const parts = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(
-    new Date(ms),
-  )
-  return parts.find((part) => part.type === 'timeZoneName')?.value ?? ''
-}
-
 /**
  * Footer / status: resolved range + `fixed` so it is clear the window does not slide.
  */
@@ -86,7 +69,7 @@ export function formatActiveRangeLabel(
   return `${from}→${to} fixed`
 }
 
-export function formatCoverageSpan(coverage: LogFileCoverage, zone: TimeZoneMode): string {
+function formatCoverageSpan(coverage: LogFileCoverage, zone: TimeZoneMode): string {
   return `${formatDateTimeInZone(coverage.firstTimestampMs, zone)} to ${formatDateTimeInZone(coverage.lastTimestampMs, zone)}`
 }
 
