@@ -21,7 +21,7 @@ mongoscope
 
 2. On the Welcome screen, select a log from a detected platform folder or from `--log-dir` (default: current directory).
    - Linux packages: `/var/log/mongodb` when that directory exists.
-   - macOS Homebrew: `$(brew --prefix)/var/log/mongodb` when that directory exists (default prefixes: Apple Silicon `/opt/homebrew`, Intel `/usr/local`).
+   - macOS Homebrew: `$(brew --prefix)/var/log/mongodb` when that directory exists (default prefixes: Apple Silicon `/opt/homebrew`, Intel `/usr/local`). Also lists `/var/log/mongodb` when that directory exists.
    - Windows: no packaged default folder is listed; use `--log-dir` or `--log-path`, or the log folder inside the MongoDB install directory (see `systemLog.path` in `mongod.cfg`).
 3. Press Enter to parse the most recent lines and open the dashboard.
 

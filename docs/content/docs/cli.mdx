@@ -29,7 +29,7 @@ bun start --help
 
 | Flag | Required | Default | Description |
 | ---- | -------- | ------- | ----------- |
-| `--log-dir` | No | `.` (current directory) | Extra directory listed on Welcome alongside platform log folders (Linux `/var/log/mongodb` when present; macOS Homebrew `$(brew --prefix)/var/log/mongodb` when present) |
+| `--log-dir` | No | `.` (current directory) | Extra directory listed on Welcome alongside platform log folders (Linux `/var/log/mongodb` when present; macOS Homebrew `$(brew --prefix)/var/log/mongodb` when present, and `/var/log/mongodb` on macOS when that directory exists) |
 | `--log-path` | No | — | Parse this MongoDB log file on startup and skip Welcome. Must be an existing file; invalid paths exit `1`. |
 | `--uri` | No | — | Ephemeral live connect for this session (**not** saved to the credential store) |
 | `--host` | With discrete flags | — | Host for a built URI |

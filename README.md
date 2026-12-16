@@ -51,7 +51,7 @@ Connections land in your OS keychain (`Bun.secrets`) when available, otherwise p
 ## Quick start
 
 1. Run `mongoscope` in a real interactive terminal (do not pipe stdout).
-2. On the Welcome screen, pick a log from a detected platform folder (Linux packages: `/var/log/mongodb`; macOS Homebrew when present: `$(brew --prefix)/var/log/mongodb`) or from `--log-dir` (default: current directory).
+2. On the Welcome screen, pick a log from a detected platform folder (Linux packages: `/var/log/mongodb`; macOS Homebrew when present: `$(brew --prefix)/var/log/mongodb`, and `/var/log/mongodb` when that directory exists) or from `--log-dir` (default: current directory).
 3. Press `Enter`. MongoScope parses the last 100k lines and opens the dashboard on **Slow Queries**.
 
 For live tabs, press `2` (Live Ops) and fill in the inline add form, use `Ctrl+K` → Manage connections, or start with `mongoscope --uri mongodb://localhost:27017` for a session-only connect. See [Connections](https://mongoscope.prodioslabs.in/docs/connections).
