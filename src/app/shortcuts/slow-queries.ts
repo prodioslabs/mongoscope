@@ -49,12 +49,11 @@ export const SLOW_QUERIES_SHORTCUTS: readonly Shortcut[] = [
     bindings: [{ key: 'g', cmd: 'slow-queries.sort-regression' }],
   },
   {
-    keys: 'shift+t',
+    keys: 's',
     helpLabel:
       'Static: log tail size (last N lines). Live: profiler sample window (newest system.profile docs — 10k / 25k / 50k / 100k / 250k / custom)',
     footerLabel: 'samples',
-    footerKeys: 'T',
-    bindings: [{ key: 'shift+t', cmd: 'slow-queries.open-tail' }],
+    bindings: [{ key: 's', cmd: 'slow-queries.open-tail' }],
   },
   {
     keys: 'l',
@@ -86,6 +85,28 @@ export const SLOW_QUERIES_SHORTCUTS: readonly Shortcut[] = [
   },
 ]
 
+const openTailShortcut = SLOW_QUERIES_SHORTCUTS.find((shortcut) =>
+  shortcut.bindings.some((binding) => binding.cmd === 'slow-queries.open-tail'),
+)!
+const cycleDatabaseShortcut = SLOW_QUERIES_SHORTCUTS.find((shortcut) =>
+  shortcut.bindings.some((binding) => binding.cmd === 'slow-queries.prev-database'),
+)!
+const enableShortcut = SLOW_QUERIES_SHORTCUTS.find((shortcut) =>
+  shortcut.bindings.some((binding) => binding.cmd === 'slow-queries.enable-open'),
+)!
+const sourceShortcut = SLOW_QUERIES_SHORTCUTS.find((shortcut) =>
+  shortcut.bindings.some((binding) => binding.cmd === 'slow-queries.toggle-source'),
+)!
+const exportShortcut = SLOW_QUERIES_SHORTCUTS.find((shortcut) =>
+  shortcut.bindings.some((binding) => binding.cmd === 'slow-queries.export-open'),
+)!
+
+/** Display key for open-tail / sample-window (status chips, footers). */
+export const SLOW_QUERIES_OPEN_TAIL_KEYS = openTailShortcut.keys
+/** Display key for live db cycle (status chips, footers). */
+export const SLOW_QUERIES_CYCLE_DATABASE_KEYS =
+  cycleDatabaseShortcut.footerKeys ?? cycleDatabaseShortcut.keys
+
 const sortCountAvgPlanChip: FooterChip = {
   keys: 'c/a/p/g',
   label: 'sort count/avg/plan/regr',
@@ -101,23 +122,20 @@ const sortCountAvgPlanChip: FooterChip = {
   ],
 }
 
-const exportChip: FooterChip = { keys: 'x', label: 'export' }
-const tailChip: FooterChip = { keys: 'T', label: 'tail' }
+const exportChip: FooterChip = toFooter([exportShortcut])[0]!
+const tailSizeChip: FooterChip = { keys: SLOW_QUERIES_OPEN_TAIL_KEYS, label: 'tail size' }
 
 export const SLOW_QUERIES_STATIC_FOOTER: FooterChip[] = [
   ...toFooter([SLOW_QUERIES_SHORTCUTS[0]!]),
   sortCountAvgPlanChip,
-  tailChip,
+  tailSizeChip,
   exportChip,
 ]
 
 export const SLOW_QUERIES_LIVE_FOOTER: FooterChip[] = [
   ...toFooter([SLOW_QUERIES_SHORTCUTS[0]!]),
   sortCountAvgPlanChip,
-  { keys: '[]', label: 'db' },
-  { keys: 'e', label: 'enable' },
-  { keys: 'T', label: 'samples' },
-  { keys: 'l', label: 'source' },
+  ...toFooter([cycleDatabaseShortcut, enableShortcut, openTailShortcut, sourceShortcut]),
   exportChip,
 ]
 

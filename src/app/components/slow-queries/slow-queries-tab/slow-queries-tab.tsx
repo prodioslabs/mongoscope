@@ -1,6 +1,6 @@
 import { bold, fg, type RGBA, type TextChunk, type TextTableContent } from '@opentui/core'
 import { useBindings } from '@opentui/keymap/react'
-import { useTerminalDimensions } from '@opentui/react'
+import { useRenderer, useTerminalDimensions } from '@opentui/react'
 import { basename } from 'node:path'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { resolveAppVersion } from '../../../../lib/app-version'
@@ -33,9 +33,12 @@ import {
 import { type AppKeymapMode } from '../../../lib/keymap-mode'
 import { type SortDirection } from '../../../lib/sort-direction'
 import { severityColor, type Severity } from '../../../lib/text-table-content'
+import { whenNotEditing } from '../../../lib/when-not-editing'
 import { useEnableProfiling, useProfilerSlowQueriesSnapshot } from '../../../queries/slow-queries'
 import {
+  SLOW_QUERIES_CYCLE_DATABASE_KEYS,
   SLOW_QUERIES_LIVE_FOOTER,
+  SLOW_QUERIES_OPEN_TAIL_KEYS,
   SLOW_QUERIES_SHORTCUTS,
   SLOW_QUERIES_STATIC_FOOTER,
   toBindings,
@@ -175,6 +178,8 @@ export function SlowQueriesTab() {
 }
 
 function StaticSlowQueriesPanel() {
+  const renderer = useRenderer()
+  const notEditing = whenNotEditing(renderer)
   const theme = useTheme((s) => s.theme)
   const queryPatterns = useSession((s) => s.queryPatterns)
   const logStore = useSession((s) => s.logStore)
@@ -429,7 +434,14 @@ function StaticSlowQueriesPanel() {
 
       return {
         appMode: 'base' satisfies AppKeymapMode,
-        enabled: detailPatternId == null && !exportDialogOpen && !logTailDialogOpen,
+        enabled: function staticSlowQueriesEnabled() {
+          return (
+            detailPatternId == null &&
+            !exportDialogOpen &&
+            !logTailDialogOpen &&
+            notEditing()
+          )
+        },
         commands: [
           {
             name: 'slow-queries.sort-count',
@@ -516,6 +528,7 @@ function StaticSlowQueriesPanel() {
       logPath,
       logStore,
       logTailDialogOpen,
+      notEditing,
       parseError,
       parseProgress,
       queryPatterns,
@@ -643,6 +656,8 @@ type LiveSlowQueriesDashboardProps = {
 }
 
 function LiveSlowQueriesDashboard({ snapshot, isPending }: LiveSlowQueriesDashboardProps) {
+  const renderer = useRenderer()
+  const notEditing = whenNotEditing(renderer)
   const theme = useTheme((s) => s.theme)
   const selectedDatabase = useSession((s) => s.selectedDatabase)
   const setSelectedDatabase = useSession((s) => s.setSelectedDatabase)
@@ -1033,7 +1048,8 @@ function LiveSlowQueriesDashboard({ snapshot, isPending }: LiveSlowQueriesDashbo
             !enableDialogOpenRef.current &&
             !detailOpenRef.current &&
             !sampleLimitDialogOpenRef.current &&
-            !exportDialogOpenRef.current
+            !exportDialogOpenRef.current &&
+            notEditing()
           )
         },
         commands: [
@@ -1121,7 +1137,7 @@ function LiveSlowQueriesDashboard({ snapshot, isPending }: LiveSlowQueriesDashbo
         bindings: toBindings(SLOW_QUERIES_SHORTCUTS),
       }
     },
-    [cycleDatabase, showTransientStatus],
+    [cycleDatabase, notEditing, showTransientStatus],
   )
 
   const visible = sortedPatterns.slice(scrollOffset, scrollOffset + capacity)
@@ -1144,7 +1160,7 @@ function LiveSlowQueriesDashboard({ snapshot, isPending }: LiveSlowQueriesDashbo
       <box paddingLeft={1} paddingRight={1} flexShrink={0} gap={0}>
         <text
           content={displayText(
-            `db ${database || '—'} · ${formatProfilingChip(profiling)} · samples ${formatLogTailPreset(profilerFetchLimit)} · T change · [] cycle db`,
+            `db ${database || '—'} · ${formatProfilingChip(profiling)} · samples ${formatLogTailPreset(profilerFetchLimit)} · ${SLOW_QUERIES_OPEN_TAIL_KEYS} change · ${SLOW_QUERIES_CYCLE_DATABASE_KEYS} cycle db`,
           )}
           fg={theme.textMuted}
         />

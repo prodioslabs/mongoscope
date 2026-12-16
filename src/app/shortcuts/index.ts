@@ -19,7 +19,9 @@ export { LIVE_OPS_FOOTER, LIVE_OPS_SHORTCUTS } from './live-ops'
 export { LOGS_FOOTER, LOGS_SHORTCUTS } from './logs'
 export { QUERY_DETAIL_SHORTCUTS, queryDetailFooter } from './query-detail'
 export {
+  SLOW_QUERIES_CYCLE_DATABASE_KEYS,
   SLOW_QUERIES_LIVE_FOOTER,
+  SLOW_QUERIES_OPEN_TAIL_KEYS,
   SLOW_QUERIES_STATIC_FOOTER,
   SLOW_QUERIES_SHORTCUTS,
 } from './slow-queries'

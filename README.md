@@ -64,6 +64,7 @@ If `/var/log/mongodb` is root-owned, Welcome offers **retry with sudo** (`r`): a
 | `c`                       | Connections (Live Ops / Replication / Indexes)   |
 | `l`                       | Toggle Static ↔ Live (Slow Queries / Logs)       |
 | `x`                       | Export Slow Queries patterns (JSON/CSV/Markdown) |
+| `s`                       | Slow Queries: log tail size / live sample window |
 | `?`                       | Help                                             |
 | `Ctrl+K`                  | Command palette                                  |
 | `m` / `t`                 | Light-dark / cycle theme                         |
