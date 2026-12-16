@@ -7,35 +7,27 @@ import { LiveConnectionError, liveConnectionManager } from '../../../../live-con
 import { displayText } from '../../../../lib/display-text'
 import { type AppKeymapMode } from '../../../lib/keymap-mode'
 import { useConnectionsList, useRemoveConnection } from '../../../queries/connection'
+import {
+  CONNECTIONS_DIALOG_ADD_SHORTCUT,
+  CONNECTIONS_DIALOG_DELETE_CANCEL_SHORTCUT,
+  CONNECTIONS_DIALOG_DELETE_CONFIRM_SHORTCUT,
+  CONNECTIONS_DIALOG_DELETE_FOOTER,
+  CONNECTIONS_DIALOG_EDIT_CANCEL_SHORTCUT,
+  CONNECTIONS_DIALOG_EDIT_SHORTCUT,
+  CONNECTIONS_DIALOG_FORM_FOOTER,
+  CONNECTIONS_DIALOG_LIST_FOOTER,
+  CONNECTIONS_DIALOG_LIST_SHORTCUTS,
+  CONNECTIONS_DIALOG_SELECT_SHORTCUT,
+  toBindings,
+} from '../../../shortcuts'
 import { useConnectionsUi } from '../../../stores/connections-ui'
-import { useFooter, type FooterKeybinding } from '../../../stores/footer'
+import { useFooter } from '../../../stores/footer'
 import { useLiveConnection } from '../../../stores/live-connection'
 import { useSession } from '../../../stores/session'
 import { useTheme } from '../../../stores/theme'
 import { selectedForeground } from '../../../theme'
 import { Dialog } from '../../ui/dialog'
 import { AddConnectionForm } from '../add-connection-form'
-
-const LIST_KEYBINDINGS: FooterKeybinding[] = [
-  { keys: '↑↓/jk', label: 'navigate' },
-  { keys: 'enter', label: 'select' },
-  { keys: 'a', label: 'add' },
-  { keys: 'e', label: 'edit' },
-  { keys: 'd', label: 'delete' },
-  { keys: 'esc', label: 'close' },
-]
-
-const DELETE_KEYBINDINGS: FooterKeybinding[] = [
-  { keys: 'enter', label: 'confirm' },
-  { keys: 'esc', label: 'cancel' },
-]
-
-const FORM_DIALOG_KEYBINDINGS: FooterKeybinding[] = [
-  { keys: 'tab', label: 'field' },
-  { keys: '→', label: 'local URI' },
-  { keys: 'enter', label: 'save' },
-  { keys: 'esc', label: 'back' },
-]
 
 type EditTarget = {
   profile: ConnectionProfile
@@ -108,10 +100,10 @@ export function ConnectionsDialog() {
       }
       const bindings =
         pendingDelete != null
-          ? DELETE_KEYBINDINGS
+          ? CONNECTIONS_DIALOG_DELETE_FOOTER
           : dialogView === 'add' || dialogView === 'edit'
-            ? FORM_DIALOG_KEYBINDINGS
-            : LIST_KEYBINDINGS
+            ? CONNECTIONS_DIALOG_FORM_FOOTER
+            : CONNECTIONS_DIALOG_LIST_FOOTER
       pushOverlayKeybindings('connections-dialog', bindings)
       return function clearConnectionsDialogFooter() {
         popOverlayKeybindings('connections-dialog')
@@ -265,19 +257,7 @@ export function ConnectionsDialog() {
             },
           },
         ],
-        bindings: [
-          { key: 'up', cmd: 'connections.move-up' },
-          { key: 'k', cmd: 'connections.move-up' },
-          { key: 'down', cmd: 'connections.move-down' },
-          { key: 'j', cmd: 'connections.move-down' },
-          { key: 'return', cmd: 'connections.select' },
-          { key: 'enter', cmd: 'connections.select' },
-          { key: 'a', cmd: 'connections.add' },
-          { key: 'n', cmd: 'connections.add' },
-          { key: 'e', cmd: 'connections.edit' },
-          { key: 'd', cmd: 'connections.delete' },
-          { key: 'escape', cmd: 'connections.close' },
-        ],
+        bindings: toBindings(CONNECTIONS_DIALOG_LIST_SHORTCUTS),
       }
     },
     [
@@ -326,11 +306,10 @@ export function ConnectionsDialog() {
             },
           },
         ],
-        bindings: [
-          { key: 'return', cmd: 'connections.delete-confirm' },
-          { key: 'enter', cmd: 'connections.delete-confirm' },
-          { key: 'escape', cmd: 'connections.delete-cancel' },
-        ],
+        bindings: toBindings([
+          CONNECTIONS_DIALOG_DELETE_CONFIRM_SHORTCUT,
+          CONNECTIONS_DIALOG_DELETE_CANCEL_SHORTCUT,
+        ]),
       }
     },
     [dialogOpen, pendingDelete, removeConnection, setActiveConnectionId],
@@ -354,7 +333,7 @@ export function ConnectionsDialog() {
             },
           },
         ],
-        bindings: [{ key: 'escape', cmd: 'connections.edit-cancel' }],
+        bindings: toBindings([CONNECTIONS_DIALOG_EDIT_CANCEL_SHORTCUT]),
       }
     },
     [dialogOpen, dialogView, editTarget],
@@ -366,7 +345,7 @@ export function ConnectionsDialog() {
   if (isPending) {
     listStatus = 'Loading saved connections…'
   } else if (profiles.length === 0) {
-    listStatus = 'No saved connections yet. Press a to add one.'
+    listStatus = `No saved connections yet. Press ${CONNECTIONS_DIALOG_ADD_SHORTCUT.keys} to add one.`
   } else {
     listStatus = `${profiles.length} saved connections`
   }
@@ -401,7 +380,10 @@ export function ConnectionsDialog() {
               )}
               fg={theme.textMuted}
             />
-            <text content="enter confirm · esc cancel" fg={theme.textMuted} />
+            <text
+              content={`${CONNECTIONS_DIALOG_DELETE_CONFIRM_SHORTCUT.keys} confirm · ${CONNECTIONS_DIALOG_DELETE_CANCEL_SHORTCUT.keys} cancel`}
+              fg={theme.textMuted}
+            />
             {actionError ? <text content={displayText(actionError)} fg={theme.error} /> : null}
           </>
         ) : dialogView === 'add' ? (
@@ -422,13 +404,19 @@ export function ConnectionsDialog() {
             <>
               <text content="Edit connection" fg={theme.text} attributes={TextAttributes.BOLD} />
               <text content="Loading URI from keychain…" fg={theme.textMuted} />
-              <text content="esc back" fg={theme.textMuted} />
+              <text
+                content={`${CONNECTIONS_DIALOG_EDIT_CANCEL_SHORTCUT.keys} back`}
+                fg={theme.textMuted}
+              />
             </>
           ) : editTarget.loadError != null ? (
             <>
               <text content="Edit connection" fg={theme.text} attributes={TextAttributes.BOLD} />
               <text content={displayText(editTarget.loadError)} fg={theme.error} />
-              <text content="esc back" fg={theme.textMuted} />
+              <text
+                content={`${CONNECTIONS_DIALOG_EDIT_CANCEL_SHORTCUT.keys} back`}
+                fg={theme.textMuted}
+              />
             </>
           ) : (
             <AddConnectionForm
@@ -479,7 +467,7 @@ export function ConnectionsDialog() {
             <text content="Connections" fg={theme.text} attributes={TextAttributes.BOLD} />
             <text
               content={displayText(
-                `${listStatus} · stored in OS keychain · enter connects · e edits`,
+                `${listStatus} · stored in OS keychain · ${CONNECTIONS_DIALOG_SELECT_SHORTCUT.keys} connects · ${CONNECTIONS_DIALOG_EDIT_SHORTCUT.keys} edits`,
               )}
               fg={theme.textMuted}
             />

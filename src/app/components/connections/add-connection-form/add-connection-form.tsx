@@ -1,24 +1,39 @@
-import { InputRenderable, TextAttributes } from '@opentui/core'
+import { CliRenderEvents, InputRenderable, TextAttributes } from '@opentui/core'
 import { useBindings } from '@opentui/keymap/react'
+import { useRenderer } from '@opentui/react'
 import { useEffect, useRef, useState } from 'react'
 import { type ConnectionProfile } from '../../../../connections'
 import { formatConnectionError } from '../../../../connections/format-connection-error'
 import { displayText } from '../../../../lib/display-text'
 import { DEFAULT_LOCAL_MONGODB_URI } from '../../../../lib/mongodb-uri'
 import { type AppKeymapMode } from '../../../lib/keymap-mode'
+import { whenNotEditing } from '../../../lib/when-not-editing'
 import { useAddConnection, useUpdateConnection } from '../../../queries/connection'
-import { type FooterKeybinding } from '../../../stores/footer'
+import {
+  ADD_CONNECTION_FORM_ACCEPT_URI_DEFAULT_SHORTCUT,
+  ADD_CONNECTION_FORM_ESCAPE_INLINE_SHORTCUT,
+  ADD_CONNECTION_FORM_SUBMIT_SHORTCUT,
+  ADD_CONNECTION_FORM_TOGGLE_FIELD_SHORTCUT,
+  INLINE_ADD_CONNECTION_FOCUSED_FOOTER,
+  INLINE_ADD_CONNECTION_REFOCUS_FOOTER,
+  INLINE_ADD_CONNECTION_REFOCUS_SHORTCUT,
+  toBindings,
+} from '../../../shortcuts'
+import { useFooter, type FooterKeybinding } from '../../../stores/footer'
+import { useSession } from '../../../stores/session'
 import { useTheme } from '../../../stores/theme'
 import { useFooterKeybindings } from '../../footer-keybindings'
-
-const ADD_CONNECTION_FORM_KEYBINDINGS: FooterKeybinding[] = [
-  { keys: 'tab', label: 'field' },
-  { keys: '→', label: 'local URI' },
-  { keys: 'enter', label: 'save' },
-  { keys: 'esc', label: 'cancel' },
-]
+import {
+  formEscapeEnabled,
+  formFieldNavigationEnabled,
+  formRefocusEnabled,
+  type AddConnectionEscapeBehavior,
+} from './add-connection-form-focus'
 
 const EMPTY_FOOTER_KEYBINDINGS: FooterKeybinding[] = []
+
+/** Replaces dashboard `tab cycle` while a field is focused (same pattern as dialogs). */
+const FOCUSED_FORM_FOOTER_OVERLAY_ID = 'inline-add-connection-form'
 
 type FocusField = 'name' | 'uri'
 
@@ -30,6 +45,11 @@ type AddConnectionFormProps = {
   /** When false, do not steal focus on mount (keeps dashboard 1–5 usable). */
   autoFocus?: boolean
   showFooterKeybindings?: boolean
+  /**
+   * `cancel` (default): Esc runs `onCancel` (connections dialog).
+   * `blur`: Esc only blurs the focused field (inline empty-state; `onCancel` unused).
+   */
+  escapeBehavior?: AddConnectionEscapeBehavior
   mode?: ConnectionFormMode
   /** Required when mode is `edit`. */
   editConnectionId?: string
@@ -44,6 +64,7 @@ export function AddConnectionForm({
   enabled = true,
   autoFocus = true,
   showFooterKeybindings = false,
+  escapeBehavior = 'cancel',
   mode = 'add',
   editConnectionId,
   initialName = '',
@@ -51,16 +72,22 @@ export function AddConnectionForm({
   onSuccess,
   onCancel,
 }: AddConnectionFormProps) {
+  const renderer = useRenderer()
   const theme = useTheme((s) => s.theme)
+  const activeTab = useSession((s) => s.activeTab)
+  const pushOverlayKeybindings = useFooter((s) => s.pushOverlayKeybindings)
+  const popOverlayKeybindings = useFooter((s) => s.popOverlayKeybindings)
   const addConnection = useAddConnection()
   const updateConnection = useUpdateConnection()
   const isEdit = mode === 'edit'
   const saving = isEdit ? updateConnection.isPending : addConnection.isPending
+  const notEditing = whenNotEditing(renderer)
 
   const [name, setName] = useState(initialName)
   const [uri, setUri] = useState(initialUri)
   const [focusField, setFocusField] = useState<FocusField>(isEdit ? 'uri' : 'name')
   const [validationError, setValidationError] = useState<string | null>(null)
+  const [fieldsFocused, setFieldsFocused] = useState(false)
 
   const nameInputRef = useRef<InputRenderable | null>(null)
   const uriInputRef = useRef<InputRenderable | null>(null)
@@ -70,6 +97,7 @@ export function AddConnectionForm({
   const onSuccessRef = useRef(onSuccess)
   const onCancelRef = useRef(onCancel)
   const editConnectionIdRef = useRef(editConnectionId)
+  const escapeBehaviorRef = useRef(escapeBehavior)
 
   nameRef.current = name
   uriRef.current = uri
@@ -77,9 +105,26 @@ export function AddConnectionForm({
   onSuccessRef.current = onSuccess
   onCancelRef.current = onCancel
   editConnectionIdRef.current = editConnectionId
+  escapeBehaviorRef.current = escapeBehavior
 
+  // Blurred: contribute refocus chip beside dashboard tab chips. Focused: overlay replaces them.
   useFooterKeybindings(
-    showFooterKeybindings ? ADD_CONNECTION_FORM_KEYBINDINGS : EMPTY_FOOTER_KEYBINDINGS,
+    showFooterKeybindings && !fieldsFocused
+      ? INLINE_ADD_CONNECTION_REFOCUS_FOOTER
+      : EMPTY_FOOTER_KEYBINDINGS,
+  )
+
+  useEffect(
+    function syncFocusedFormFooterOverlay() {
+      if (!showFooterKeybindings || !fieldsFocused) {
+        return
+      }
+      pushOverlayKeybindings(FOCUSED_FORM_FOOTER_OVERLAY_ID, INLINE_ADD_CONNECTION_FOCUSED_FOOTER)
+      return function clearFocusedFormFooterOverlay() {
+        popOverlayKeybindings(FOCUSED_FORM_FOOTER_OVERLAY_ID)
+      }
+    },
+    [fieldsFocused, popOverlayKeybindings, pushOverlayKeybindings, showFooterKeybindings],
   )
 
   useEffect(
@@ -92,6 +137,17 @@ export function AddConnectionForm({
     [initialName, initialUri, isEdit, editConnectionId],
   )
 
+  function blurFormFields() {
+    const nameInput = nameInputRef.current
+    if (nameInput != null && !nameInput.isDestroyed && nameInput.focused) {
+      nameInput.blur()
+    }
+    const uriInput = uriInputRef.current
+    if (uriInput != null && !uriInput.isDestroyed && uriInput.focused) {
+      uriInput.blur()
+    }
+  }
+
   function focusFieldInput(field: FocusField) {
     const input = field === 'name' ? nameInputRef.current : uriInputRef.current
     if (input == null || input.isDestroyed) {
@@ -99,6 +155,24 @@ export function AddConnectionForm({
     }
     input.focus()
   }
+
+  useEffect(
+    function syncFieldsFocusedFromRenderer() {
+      function onFocusedEditor(current: object | null) {
+        const nameInput = nameInputRef.current
+        const uriInput = uriInputRef.current
+        const ours = current != null && (current === nameInput || current === uriInput)
+        setFieldsFocused(ours)
+      }
+
+      onFocusedEditor(renderer.currentFocusedEditor)
+      renderer.on(CliRenderEvents.FOCUSED_EDITOR, onFocusedEditor)
+      return function unsubscribeFocusedEditor() {
+        renderer.off(CliRenderEvents.FOCUSED_EDITOR, onFocusedEditor)
+      }
+    },
+    [renderer],
+  )
 
   useEffect(
     function focusActiveFieldInput() {
@@ -113,6 +187,16 @@ export function AddConnectionForm({
       }
     },
     [autoFocus, enabled, focusField],
+  )
+
+  useEffect(
+    function blurFormFieldsOnUnmountOrTabChange() {
+      return function blurFormFieldsOnCleanup() {
+        blurFormFields()
+      }
+    },
+    // Tab change unmounts most hosts; keep activeTab so a surviving host still blurs.
+    [activeTab],
   )
 
   function saveConnection() {
@@ -140,6 +224,7 @@ export function AddConnectionForm({
         { id, name: nextName, uri: nextUri },
         {
           onSuccess(profile) {
+            blurFormFields()
             onSuccessRef.current(profile)
           },
         },
@@ -152,6 +237,7 @@ export function AddConnectionForm({
       { name: nextName, uri: nextUri },
       {
         onSuccess(profile) {
+          blurFormFields()
           onSuccessRef.current(profile)
         },
       },
@@ -176,13 +262,19 @@ export function AddConnectionForm({
 
       return {
         appMode,
-        // Above dashboard Tab-cycle (200) so Name↔URI wins; 1–5 still hit the dashboard layer
-        // because this layer does not bind digit keys.
+        // Above dashboard Tab-cycle (200) so Name↔URI wins while focused.
         priority: 250,
         enabled: enabled && !saving,
         commands: [
           {
             name: 'connection-add.accept-uri-default',
+            enabled: function acceptUriDefaultEnabled() {
+              return formFieldNavigationEnabled({
+                formEnabled: enabled,
+                saving,
+                editing: !notEditing(),
+              })
+            },
             run() {
               if (focusFieldRef.current !== 'uri' || uriRef.current !== '') {
                 return false
@@ -192,6 +284,13 @@ export function AddConnectionForm({
           },
           {
             name: 'connection-add.submit',
+            enabled: function submitEnabled() {
+              return formFieldNavigationEnabled({
+                formEnabled: enabled,
+                saving,
+                editing: !notEditing(),
+              })
+            },
             run() {
               if (focusFieldRef.current === 'name') {
                 setFocusField('uri')
@@ -203,6 +302,13 @@ export function AddConnectionForm({
           },
           {
             name: 'connection-add.toggle-field',
+            enabled: function toggleFieldEnabled() {
+              return formFieldNavigationEnabled({
+                formEnabled: enabled,
+                saving,
+                editing: !notEditing(),
+              })
+            },
             run() {
               const nextField = focusFieldRef.current === 'name' ? 'uri' : 'name'
               setFocusField(nextField)
@@ -210,25 +316,52 @@ export function AddConnectionForm({
             },
           },
           {
-            name: 'connection-add.cancel',
+            name: 'connection-add.escape',
+            enabled: function escapeEnabled() {
+              return formEscapeEnabled({
+                formEnabled: enabled,
+                saving,
+                editing: !notEditing(),
+                escapeBehavior: escapeBehaviorRef.current,
+              })
+            },
             run() {
-              onCancelRef.current()
+              if (escapeBehaviorRef.current === 'cancel') {
+                onCancelRef.current()
+                return
+              }
+              blurFormFields()
+            },
+          },
+          {
+            name: 'connection-add.refocus',
+            enabled: function refocusEnabled() {
+              return formRefocusEnabled({
+                formEnabled: enabled,
+                saving,
+                editing: !notEditing(),
+                escapeBehavior: escapeBehaviorRef.current,
+              })
+            },
+            run() {
+              focusFieldInput(focusFieldRef.current)
             },
           },
         ],
         bindings: [
           ...(canAcceptDefaultUri
-            ? [{ key: 'right' as const, cmd: 'connection-add.accept-uri-default' as const }]
+            ? toBindings([ADD_CONNECTION_FORM_ACCEPT_URI_DEFAULT_SHORTCUT])
             : []),
-          { key: 'return', cmd: 'connection-add.submit' },
-          { key: 'enter', cmd: 'connection-add.submit' },
-          { key: 'tab', cmd: 'connection-add.toggle-field' },
-          { key: 'shift+tab', cmd: 'connection-add.toggle-field' },
-          { key: 'escape', cmd: 'connection-add.cancel' },
+          ...toBindings([
+            ADD_CONNECTION_FORM_SUBMIT_SHORTCUT,
+            ADD_CONNECTION_FORM_TOGGLE_FIELD_SHORTCUT,
+            ADD_CONNECTION_FORM_ESCAPE_INLINE_SHORTCUT,
+            INLINE_ADD_CONNECTION_REFOCUS_SHORTCUT,
+          ]),
         ],
       }
     },
-    [appMode, enabled, focusField, saving, uri],
+    [appMode, enabled, escapeBehavior, focusField, notEditing, renderer, saving, uri],
   )
 
   return (

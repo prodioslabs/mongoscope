@@ -15,7 +15,7 @@ Use connections when Live Ops, Replication, Indexes, or live Slow Queries / Logs
 1. Go to Live Ops, Replication, or Indexes (`2`–`4`), or switch Slow Queries / Logs to Live after a connection exists.
 2. Press `c`, or open Ctrl+K → **Manage connections**.
 
-With no saved profiles, those live tabs show an inline add form. There is no separate full-screen connections flow — switching, adding, editing, and deleting happen through **DbSelector** and the connections dialog.
+With no saved profiles, those live tabs show an inline add form. Esc leaves the form fields so Tab / Shift+Tab and `1`–`5` switch tabs; press `a` to focus the form again. There is no separate full-screen connections flow — switching, adding, editing, and deleting happen through **DbSelector** and the connections dialog.
 
 `c` is bound only when at least one saved profile exists and the connections dialog is not already open. With only a CLI ephemeral connection, DbSelector can still show `[c]` chrome while the binding stays off until you save a profile.
 
@@ -35,10 +35,10 @@ On Slow Queries and Logs:
 1. Select a connection in DbSelector.
 2. Press `l` to toggle between **Static** (log file) and **Live** (server).
 
-| Source | Slow Queries | Logs |
-| ------ | ------------ | ---- |
+| Source | Slow Queries                                                                  | Logs                          |
+| ------ | ----------------------------------------------------------------------------- | ----------------------------- |
 | Static | Patterns from the parsed log file (History / Time Machine in pattern details) | File tail of the analyzed log |
-| Live | Newest `system.profile` samples | `getLog: 'global'` buffer |
+| Live   | Newest `system.profile` samples                                               | `getLog: 'global'` buffer     |
 
 Live data requires the source toggle to be Live **and** a connected session. Disconnecting or returning to Welcome resets sources to Static.
 

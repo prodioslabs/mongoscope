@@ -9,7 +9,11 @@ import { type LiveConnectionStatus } from '../../../live-connection'
 import { type AppKeymapMode } from '../../lib/keymap-mode'
 import { whenNotEditing } from '../../lib/when-not-editing'
 import { useConnectionsList } from '../../queries/connection'
-import { CONNECTIONS_TAB_FOOTER, CONNECTIONS_TAB_SHORTCUTS, toBindings } from '../../shortcuts'
+import {
+  CONNECTIONS_OPEN_MANAGE_SHORTCUT,
+  CONNECTIONS_TAB_FOOTER,
+  toBindings,
+} from '../../shortcuts'
 import { useConnectionsUi } from '../../stores/connections-ui'
 import { type FooterKeybinding } from '../../stores/footer'
 import { useLiveConnection } from '../../stores/live-connection'
@@ -70,7 +74,7 @@ export function DbSelector() {
             },
           },
         ],
-        bindings: toBindings(CONNECTIONS_TAB_SHORTCUTS),
+        bindings: toBindings([CONNECTIONS_OPEN_MANAGE_SHORTCUT]),
       }
     },
     [dialogOpen, hasSavedConnections, notEditing, openManage],
@@ -99,12 +103,13 @@ export function DbSelector() {
           appMode="base"
           enabled={!dialogOpen}
           autoFocus
+          escapeBehavior="blur"
           showFooterKeybindings={!dialogOpen}
           onSuccess={function onInlineAddSuccess(profile) {
             setActiveConnectionId(profile.id)
           }}
           onCancel={function onInlineAddCancel() {
-            // Inline empty-state: nothing to leave; keep the form for another try.
+            // Inline empty-state: Esc blurs fields; cancel is unused.
           }}
         />
       </box>
