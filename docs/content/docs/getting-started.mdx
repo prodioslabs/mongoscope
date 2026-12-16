@@ -19,8 +19,13 @@ Get from an installed binary to a useful dashboard view as quickly as possible.
 mongoscope
 ```
 
-2. On the Welcome screen, select a log from `/var/log/mongodb` or from the `--log-dir` list (default `.`).
+2. On the Welcome screen, select a log from a detected platform folder or from `--log-dir` (default: current directory).
+   - Linux packages: `/var/log/mongodb` when that directory exists.
+   - macOS Homebrew: `$(brew --prefix)/var/log/mongodb` when that directory exists (default prefixes: Apple Silicon `/opt/homebrew`, Intel `/usr/local`).
+   - Windows: no packaged default folder is listed; use `--log-dir` or `--log-path`, or the log folder inside the MongoDB install directory (see `systemLog.path` in `mongod.cfg`).
 3. Press Enter to parse the most recent lines and open the dashboard.
+
+If no listed folder has a MongoDB-like log, Welcome shows a muted empty state with the absolute paths checked, how to pass `--log-path` / `--log-dir` (or run from the log’s folder), how to find `systemLog.path` / `getCmdLineOpts`, and that Docker and Atlas users need to export a file first.
 
 Only the tail of the file is read, so large production logs open quickly. Default tab: **Slow Queries** with a static (log-derived) source.
 
@@ -73,12 +78,14 @@ Full reference: [Keyboard shortcuts](/docs/shortcuts).
 
 ## Permissions and elevated access
 
-MongoDB’s default log directory (`/var/log/mongodb`) is often root-owned. Welcome lists each directory with an ordinary (non-root) process.
+On Linux package installs, `/var/log/mongodb` is often root-owned. Welcome lists each existing candidate directory with an ordinary (non-root) process. Homebrew log directories under `$(brew --prefix)/var/log/mongodb` are usually user-writable.
 
 | State | Message shown |
 | ----- | ------------- |
-| Empty (readable, no MongoDB-like logs) | `No log files found` |
-| Directory missing | `Directory does not exist — pick a different path or confirm MongoDB's log location on this system` |
+| Loading | `Looking for logs...` |
+| No files in any checked folder | Muted empty-state block (paths checked, how to point MongoScope at a log, how to find `systemLog.path` / `getCmdLineOpts`, Docker/Atlas export note) |
+| Empty section (readable, no MongoDB-like logs; only when another section has files) | `No log files found` |
+| `--log-dir` missing | `Directory does not exist — pick a different path or confirm MongoDB's log location on this system` |
 | Permission denied (directory) | `Permission denied — cannot read this directory` |
 | Other I/O failure | The underlying error message from the filesystem |
 
