@@ -33,6 +33,7 @@ import {
   toFooter,
   WELCOME_PARSING_FOOTER,
   WELCOME_PERMISSION_FOOTER,
+  WELCOME_RETRY_SUDO_KEYS,
   WELCOME_SHORTCUTS,
 } from '../../shortcuts'
 import { useFooterKeybindings } from '../footer-keybindings'
@@ -647,7 +648,11 @@ function LogFileSection({
         />
         {showPermissionRetry ? (
           <text
-            content={displayText(active ? 'r retry with sudo' : 'select section, then r for sudo')}
+            content={displayText(
+              active
+                ? `${WELCOME_RETRY_SUDO_KEYS} retry with sudo`
+                : `select section, then ${WELCOME_RETRY_SUDO_KEYS} for sudo`,
+            )}
             fg={theme.accent}
             onMouseDown={() => {
               if (active) {

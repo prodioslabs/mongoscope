@@ -32,13 +32,6 @@ export function welcomeLogListPhase(input: {
   return 'lists'
 }
 
-export function shouldShowWelcomeEmptyState(input: {
-  listsLoaded: boolean
-  sections: WelcomeSectionListSnapshot[]
-}): boolean {
-  return welcomeLogListPhase(input) === 'empty'
-}
-
 export function checkedDirectoryOutcome(
   status: ListLogFilesResult['status'],
 ): WelcomeCheckedDirectoryOutcome {

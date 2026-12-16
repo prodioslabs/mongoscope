@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   checkedDirectoryOutcome,
   formatWelcomeEmptyStateText,
-  shouldShowWelcomeEmptyState,
   WELCOME_LOGS_LOADING_MESSAGE,
   welcomeLogListPhase,
 } from './welcome-empty-state'
@@ -15,17 +14,11 @@ describe('welcomeLogListPhase', () => {
         sections: [{ status: 'empty', fileCount: 0 }],
       }),
     ).toBe('loading')
-    expect(
-      shouldShowWelcomeEmptyState({
-        listsLoaded: false,
-        sections: [{ status: 'empty', fileCount: 0 }],
-      }),
-    ).toBe(false)
     expect(WELCOME_LOGS_LOADING_MESSAGE).toBe('Looking for logs...')
     expect(
-      formatWelcomeEmptyStateText([
-        { absolutePath: '/tmp', outcome: 'empty' },
-      ]).includes('No MongoDB log files found'),
+      formatWelcomeEmptyStateText([{ absolutePath: '/tmp', outcome: 'empty' }]).includes(
+        'No MongoDB log files found',
+      ),
     ).toBe(true)
   })
 
