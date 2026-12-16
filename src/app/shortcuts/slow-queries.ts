@@ -45,8 +45,7 @@ export const SLOW_QUERIES_SHORTCUTS: readonly Shortcut[] = [
   },
   {
     keys: 'g',
-    helpLabel:
-      'Sort by regression score (static only; low-confidence patterns stay at the bottom)',
+    helpLabel: 'Sort by regression score (static only; low-confidence patterns stay at the bottom)',
     bindings: [{ key: 'g', cmd: 'slow-queries.sort-regression' }],
   },
   {

@@ -6,12 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { resolveAppVersion } from '../../../../lib/app-version'
 import { displayText } from '../../../../lib/display-text'
 import { errorMessageText } from '../../../../lib/error-message'
-import {
-  formatActiveRangeLabel,
-  formatNoLinesInRangeMessage,
-  probeLogFileCoverage,
-  rangeIsEntirelyAfterFile,
-} from '../../../../log-time-range'
+import { formatActiveRangeLabel } from '../../../../log-time-range'
 import {
   formatLogTailPreset,
   LOG_TAIL_LINE_PRESETS,
@@ -57,10 +52,8 @@ import { type Theme } from '../../../theme'
 import '../../../lib/opentui-text-table'
 import { DbSelector } from '../../db-selector'
 import { useFooterKeybindings, useFooterStatus } from '../../footer-keybindings'
-import {
-  LOG_TIME_RANGE_ANCHOR_HINT_KEY,
-  LogTimeRangeDialog,
-} from '../../log-time-range-dialog'
+import { LogTimeRangeDialog } from '../../log-time-range-dialog'
+import { showTimeRangeApplyStatus } from '../../log-time-range-dialog/show-time-range-apply-status'
 import { EnableProfilingDialog } from '../enable-profiling-dialog'
 import { SlowQueriesExportDialog } from '../export-dialog'
 import { LogTailDialog } from '../log-tail-dialog'
@@ -259,9 +252,7 @@ function StaticSlowQueriesPanel() {
         : `tail ${formatLogTailPreset(logTailLines)} · ${windowLabel}`)
 
   useFooterKeybindings(
-    exportDialogOpen || logTailDialogOpen || timeRangeDialogOpen
-      ? []
-      : SLOW_QUERIES_STATIC_FOOTER,
+    exportDialogOpen || logTailDialogOpen || timeRangeDialogOpen ? [] : SLOW_QUERIES_STATIC_FOOTER,
   )
   useFooterStatus(statusLabel)
 
@@ -468,12 +459,7 @@ function StaticSlowQueriesPanel() {
       return {
         appMode: 'base' satisfies AppKeymapMode,
         enabled: function staticSlowQueriesEnabled() {
-          return (
-            detailPatternId == null &&
-            !exportDialogOpen &&
-            !logTailDialogOpen &&
-            notEditing()
-          )
+          return detailPatternId == null && !exportDialogOpen && !logTailDialogOpen && notEditing()
         },
         commands: [
           {
@@ -694,39 +680,8 @@ function StaticSlowQueriesPanel() {
         isPending={parseProgress != null}
         onApply={function applyStaticTimeRange(range) {
           setTimeRangeDialogOpen(false)
-          void setLogTimeRange(range).then(async function afterStaticTimeRange() {
-            const meta = useSession.getState().logTimeRangeMeta
-            if (range == null) {
-              showTransientStatus('time range cleared')
-              return
-            }
-            if (meta?.emptyMatch) {
-              const state = useSession.getState()
-              const path = resolveLogReadPath(state.logPath, state.elevatedTempPath)
-              const coverage = path != null ? await probeLogFileCoverage(path) : null
-              if (coverage != null) {
-                showTransientStatus(
-                  formatNoLinesInRangeMessage({
-                    coverage,
-                    zone: range.zone,
-                    nowAnchoredPastFile:
-                      (range.anchor === 'now' || range.fromExpression.startsWith('now')) &&
-                      rangeIsEntirelyAfterFile(range, coverage),
-                    anchorAtLogEndKey: LOG_TIME_RANGE_ANCHOR_HINT_KEY,
-                  }),
-                )
-              } else {
-                showTransientStatus('No lines in this range.')
-              }
-            } else if (meta?.truncatedByByteCap) {
-              showTransientStatus('time range truncated to last 128MiB')
-            } else if (meta != null && meta.untimedLineCount > 0) {
-              showTransientStatus(`${meta.untimedLineCount} lines without timestamps skipped`)
-            } else {
-              showTransientStatus(
-                `range ${formatActiveRangeLabel(range.fromMs, range.toMs, range.zone)}`,
-              )
-            }
+          void setLogTimeRange(range).then(function afterStaticTimeRange() {
+            return showTimeRangeApplyStatus(range, showTransientStatus)
           })
         }}
         onCancel={function cancelStaticTimeRange() {

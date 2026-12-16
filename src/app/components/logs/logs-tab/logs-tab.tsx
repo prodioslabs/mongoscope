@@ -16,12 +16,7 @@ import {
   type TailLogLine,
 } from '../../../../log-tail'
 import { displayText } from '../../../../lib/display-text'
-import {
-  formatActiveRangeLabel,
-  formatNoLinesInRangeMessage,
-  probeLogFileCoverage,
-  rangeIsEntirelyAfterFile,
-} from '../../../../log-time-range'
+import { formatActiveRangeLabel } from '../../../../log-time-range'
 import { truncateText } from '../../../../lib/truncate-text'
 import { type AppKeymapMode } from '../../../lib/keymap-mode'
 import {
@@ -46,7 +41,8 @@ import { type Theme } from '../../../theme'
 import { DataTextTable } from '../../data-text-table'
 import { DbSelector } from '../../db-selector'
 import { useFooterKeybindings, useFooterStatus } from '../../footer-keybindings'
-import { LOG_TIME_RANGE_ANCHOR_HINT_KEY, LogTimeRangeDialog } from '../../log-time-range-dialog'
+import { LogTimeRangeDialog } from '../../log-time-range-dialog'
+import { showTimeRangeApplyStatus } from '../../log-time-range-dialog/show-time-range-apply-status'
 
 /** Rows reserved for chrome when sizing the table (static file source). */
 const LOGS_CHROME_ROWS_STATIC = 14
@@ -322,39 +318,8 @@ export function LogsTab() {
         isPending={parseProgress != null}
         onApply={function applyLogsTimeRange(range) {
           setTimeRangeDialogOpen(false)
-          void setLogTimeRange(range).then(async function afterLogsTimeRange() {
-            const meta = useSession.getState().logTimeRangeMeta
-            if (range == null) {
-              showTransientStatus('time range cleared')
-              return
-            }
-            if (meta?.emptyMatch) {
-              const state = useSession.getState()
-              const path = resolveLogReadPath(state.logPath, state.elevatedTempPath)
-              const coverage = path != null ? await probeLogFileCoverage(path) : null
-              if (coverage != null) {
-                showTransientStatus(
-                  formatNoLinesInRangeMessage({
-                    coverage,
-                    zone: range.zone,
-                    nowAnchoredPastFile:
-                      (range.anchor === 'now' || range.fromExpression.startsWith('now')) &&
-                      rangeIsEntirelyAfterFile(range, coverage),
-                    anchorAtLogEndKey: LOG_TIME_RANGE_ANCHOR_HINT_KEY,
-                  }),
-                )
-              } else {
-                showTransientStatus('No lines in this range.')
-              }
-            } else if (meta?.truncatedByByteCap) {
-              showTransientStatus('time range truncated to last 128MiB')
-            } else if (meta != null && meta.untimedLineCount > 0) {
-              showTransientStatus(`${meta.untimedLineCount} lines without timestamps skipped`)
-            } else {
-              showTransientStatus(
-                `range ${formatActiveRangeLabel(range.fromMs, range.toMs, range.zone)}`,
-              )
-            }
+          void setLogTimeRange(range).then(function afterLogsTimeRange() {
+            return showTimeRangeApplyStatus(range, showTransientStatus)
           })
         }}
         onCancel={function cancelLogsTimeRange() {

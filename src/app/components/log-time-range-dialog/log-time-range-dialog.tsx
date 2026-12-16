@@ -33,6 +33,7 @@ import { toBindings } from '../../shortcuts/types'
 import { useFooter } from '../../stores/footer'
 import { useTheme } from '../../stores/theme'
 import { Dialog } from '../ui/dialog'
+import { LOG_TIME_RANGE_ANCHOR_HINT_KEY } from './log-time-range-anchor-hint'
 
 type DialogRow = 'from' | 'to' | 'presets' | 'anchor' | 'zone'
 
@@ -40,9 +41,6 @@ const ROWS: readonly DialogRow[] = ['from', 'to', 'presets', 'anchor', 'zone']
 
 const ANCHORS: readonly TimeRangeAnchor[] = ['log-end', 'now']
 const ZONES: readonly TimeZoneMode[] = ['local', 'utc']
-
-/** Shown in empty-range hint; left/right on the Anchor row select log-end. */
-export const LOG_TIME_RANGE_ANCHOR_HINT_KEY = '←/→'
 
 type LogTimeRangeDialogProps = {
   open: boolean
