@@ -635,11 +635,7 @@ function LogFileSection({
               attributes={highlighted ? TextAttributes.BOLD : undefined}
               flexGrow={1}
             />
-            <text
-              flexShrink={0}
-              content={displayText(highlighted ? '●' : ' ')}
-              fg={fg}
-            />
+            <text flexShrink={0} content={displayText(highlighted ? '●' : ' ')} fg={fg} />
           </box>
         )
       })
@@ -651,9 +647,7 @@ function LogFileSection({
         />
         {showPermissionRetry ? (
           <text
-            content={displayText(
-              active ? 'r retry with sudo' : 'select section, then r for sudo',
-            )}
+            content={displayText(active ? 'r retry with sudo' : 'select section, then r for sudo')}
             fg={theme.accent}
             onMouseDown={() => {
               if (active) {

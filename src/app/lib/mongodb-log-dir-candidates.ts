@@ -11,12 +11,10 @@ export function pathIsExistingDirectory(path: string): boolean {
   }
 }
 
-export type MongodbLogDirCandidateSource = 'package' | 'homebrew' | 'log-dir'
-
 export type MongodbLogDirCandidate = {
   path: string
   label: string
-  source: MongodbLogDirCandidateSource
+  source: 'package' | 'homebrew' | 'log-dir'
 }
 
 export type MongodbLogDirCandidatesInput = {

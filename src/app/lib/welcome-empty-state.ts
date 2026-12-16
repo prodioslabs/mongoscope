@@ -67,10 +67,7 @@ function outcomeLine(outcome: WelcomeCheckedDirectoryOutcome): string {
 
 /** Plain-text empty state for Welcome when no listed directory has log files. */
 export function formatWelcomeEmptyStateText(checked: WelcomeCheckedDirectory[]): string {
-  const lines: string[] = [
-    'No MongoDB log files found in the folders checked:',
-    '',
-  ]
+  const lines: string[] = ['No MongoDB log files found in the folders checked:', '']
 
   for (const entry of checked) {
     lines.push(`- ${entry.absolutePath} (${outcomeLine(entry.outcome)})`)
