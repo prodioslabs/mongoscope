@@ -10,7 +10,13 @@ import { SLOW_QUERIES_SHORTCUTS } from './slow-queries'
 import { toHelpSection, type HelpSection } from './types'
 import { WELCOME_SHORTCUTS } from './welcome'
 
-export { CONNECTIONS_TAB_FOOTER, CONNECTIONS_TAB_SHORTCUTS } from './connections-tab'
+export {
+  CONNECTIONS_TAB_FOOTER,
+  CONNECTIONS_TAB_SHORTCUTS,
+  INLINE_ADD_CONNECTION_REFOCUS_FOOTER,
+  INLINE_ADD_CONNECTION_REFOCUS_KEY,
+  INLINE_ADD_CONNECTION_REFOCUS_SHORTCUT,
+} from './connections-tab'
 export { DASHBOARD_SHORTCUTS } from './dashboard'
 export { nextTab, previousTab } from './dashboard'
 export { GLOBAL_ALWAYS_ON_SHORTCUTS, GLOBAL_BASE_SHORTCUTS } from './global'

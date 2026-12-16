@@ -32,20 +32,22 @@ Welcome’s `r` is only bound on the Welcome screen. On the Logs tab, `r` is a c
 | Key | Action                                                                                                            |
 | --- | ----------------------------------------------------------------------------------------------------------------- |
 | `c` | Connections dialog when DbSelector is shown and at least one saved profile exists; or Ctrl+K → Manage connections |
+| Esc | Leave inline add form fields (empty state; then Tab / `1`–`5` navigate); close connections dialog when open       |
+| `a` | Empty state (after Esc): focus inline add form. In the connections dialog: add connection                         |
 | `l` | Toggle Static vs Live on Slow Queries and Logs (when a connection is selected)                                    |
 
 ## Slow Queries
 
-| Key                   | Action                                                                         |
-| --------------------- | ------------------------------------------------------------------------------ |
-| `l`                   | Toggle Static / Live                                                           |
-| `e`                   | Enable profiling (confirm dialog; level 1 + `slowms`, default 100)             |
-| `c` / `a` / `p` / `g` | Sort by count / avg ms / plan / regression (`g`: static only; live sorts as 0) |
-| Enter                 | Details                                                                        |
-| `i`                   | Jump to Indexes with suggested vs existing index (from details)                |
+| Key                   | Action                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------- |
+| `l`                   | Toggle Static / Live                                                                        |
+| `e`                   | Enable profiling (confirm dialog; level 1 + `slowms`, default 100)                          |
+| `c` / `a` / `p` / `g` | Sort by count / avg ms / plan / regression (`g`: static only; live sorts as 0)              |
+| Enter                 | Details                                                                                     |
+| `i`                   | Jump to Indexes with suggested vs existing index (from details)                             |
 | `s`                   | Static: log tail size. Live: profiler sample window (default `100000`, clamp `1`–`1000000`) |
-| `[` / `]`             | Cycle databases (Live)                                                         |
-| `x`                   | Export patterns (JSON / CSV / Markdown)                                        |
+| `[` / `]`             | Cycle databases (Live)                                                                      |
+| `x`                   | Export patterns (JSON / CSV / Markdown)                                                     |
 
 `s` is Slow Queries only. On Indexes, `s` sorts by size; on Logs, `s` toggles the STORAGE pill; in Query Detail, `s` copies the suggested index.
 

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { INLINE_ADD_CONNECTION_REFOCUS_KEY } from '../../../shortcuts'
 import {
   formEscapeEnabled,
   formFieldNavigationEnabled,
   formRefocusEnabled,
-  INLINE_ADD_CONNECTION_REFOCUS_KEY,
   isEditingFocused,
 } from './add-connection-form-focus'
 

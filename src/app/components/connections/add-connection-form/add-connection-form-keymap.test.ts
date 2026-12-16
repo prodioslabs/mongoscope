@@ -6,13 +6,14 @@ import {
   DASHBOARD_SHORTCUTS,
   GLOBAL_ALWAYS_ON_SHORTCUTS,
   GLOBAL_BASE_SHORTCUTS,
+  INLINE_ADD_CONNECTION_REFOCUS_KEY,
+  INLINE_ADD_CONNECTION_REFOCUS_SHORTCUT,
   toBindings,
 } from '../../../shortcuts'
 import {
   formEscapeEnabled,
   formFieldNavigationEnabled,
   formRefocusEnabled,
-  INLINE_ADD_CONNECTION_REFOCUS_KEY,
   type AddConnectionEscapeBehavior,
 } from './add-connection-form-focus'
 
@@ -191,7 +192,7 @@ function createInlineFormHarness(options: HarnessOptions) {
       { key: 'tab', cmd: 'connection-add.toggle-field' },
       { key: 'shift+tab', cmd: 'connection-add.toggle-field' },
       { key: 'escape', cmd: 'connection-add.escape' },
-      { key: INLINE_ADD_CONNECTION_REFOCUS_KEY, cmd: 'connection-add.refocus' },
+      ...toBindings([INLINE_ADD_CONNECTION_REFOCUS_SHORTCUT]),
     ],
   })
 

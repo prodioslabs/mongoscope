@@ -43,6 +43,3 @@ export function formRefocusEnabled(options: {
     options.formEnabled && !options.saving && options.escapeBehavior === 'blur' && !options.editing
   )
 }
-
-/** Inline empty-state re-focus — free on live tabs while the gate hides dashboards. */
-export const INLINE_ADD_CONNECTION_REFOCUS_KEY = 'a' as const

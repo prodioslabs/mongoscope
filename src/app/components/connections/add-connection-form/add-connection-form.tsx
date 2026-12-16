@@ -9,6 +9,11 @@ import { DEFAULT_LOCAL_MONGODB_URI } from '../../../../lib/mongodb-uri'
 import { type AppKeymapMode } from '../../../lib/keymap-mode'
 import { whenNotEditing } from '../../../lib/when-not-editing'
 import { useAddConnection, useUpdateConnection } from '../../../queries/connection'
+import {
+  INLINE_ADD_CONNECTION_REFOCUS_FOOTER,
+  INLINE_ADD_CONNECTION_REFOCUS_SHORTCUT,
+  toBindings,
+} from '../../../shortcuts'
 import { useFooter, type FooterKeybinding } from '../../../stores/footer'
 import { useSession } from '../../../stores/session'
 import { useTheme } from '../../../stores/theme'
@@ -17,7 +22,6 @@ import {
   formEscapeEnabled,
   formFieldNavigationEnabled,
   formRefocusEnabled,
-  INLINE_ADD_CONNECTION_REFOCUS_KEY,
   type AddConnectionEscapeBehavior,
 } from './add-connection-form-focus'
 
@@ -26,10 +30,6 @@ const FOCUSED_FOOTER_KEYBINDINGS: FooterKeybinding[] = [
   { keys: '→', label: 'local URI' },
   { keys: 'enter', label: 'save' },
   { keys: 'esc', label: 'leave form' },
-]
-
-const BLURRED_FOOTER_KEYBINDINGS: FooterKeybinding[] = [
-  { keys: INLINE_ADD_CONNECTION_REFOCUS_KEY, label: 'add' },
 ]
 
 const EMPTY_FOOTER_KEYBINDINGS: FooterKeybinding[] = []
@@ -109,9 +109,11 @@ export function AddConnectionForm({
   editConnectionIdRef.current = editConnectionId
   escapeBehaviorRef.current = escapeBehavior
 
-  // Blurred: contribute `a add` beside dashboard tab chips. Focused: overlay replaces them.
+  // Blurred: contribute refocus chip beside dashboard tab chips. Focused: overlay replaces them.
   useFooterKeybindings(
-    showFooterKeybindings && !fieldsFocused ? BLURRED_FOOTER_KEYBINDINGS : EMPTY_FOOTER_KEYBINDINGS,
+    showFooterKeybindings && !fieldsFocused
+      ? INLINE_ADD_CONNECTION_REFOCUS_FOOTER
+      : EMPTY_FOOTER_KEYBINDINGS,
   )
 
   useEffect(
@@ -357,10 +359,7 @@ export function AddConnectionForm({
           { key: 'tab', cmd: 'connection-add.toggle-field' },
           { key: 'shift+tab', cmd: 'connection-add.toggle-field' },
           { key: 'escape', cmd: 'connection-add.escape' },
-          {
-            key: INLINE_ADD_CONNECTION_REFOCUS_KEY,
-            cmd: 'connection-add.refocus',
-          },
+          ...toBindings([INLINE_ADD_CONNECTION_REFOCUS_SHORTCUT]),
         ],
       }
     },
