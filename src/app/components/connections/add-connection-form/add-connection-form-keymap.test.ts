@@ -3,6 +3,8 @@ import { createTestKeymap } from '@opentui/keymap/testing'
 import { describe, expect, it } from 'vitest'
 import { type AppKeymapMode } from '../../../lib/keymap-mode'
 import {
+  ADD_CONNECTION_FORM_ESCAPE_INLINE_SHORTCUT,
+  ADD_CONNECTION_FORM_TOGGLE_FIELD_SHORTCUT,
   DASHBOARD_SHORTCUTS,
   GLOBAL_ALWAYS_ON_SHORTCUTS,
   GLOBAL_BASE_SHORTCUTS,
@@ -188,12 +190,11 @@ function createInlineFormHarness(options: HarnessOptions) {
         },
       },
     ],
-    bindings: [
-      { key: 'tab', cmd: 'connection-add.toggle-field' },
-      { key: 'shift+tab', cmd: 'connection-add.toggle-field' },
-      { key: 'escape', cmd: 'connection-add.escape' },
-      ...toBindings([INLINE_ADD_CONNECTION_REFOCUS_SHORTCUT]),
-    ],
+    bindings: toBindings([
+      ADD_CONNECTION_FORM_TOGGLE_FIELD_SHORTCUT,
+      ADD_CONNECTION_FORM_ESCAPE_INLINE_SHORTCUT,
+      INLINE_ADD_CONNECTION_REFOCUS_SHORTCUT,
+    ]),
   })
 
   return { harness, fired, actions }

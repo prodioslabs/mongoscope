@@ -10,6 +10,11 @@ import { type AppKeymapMode } from '../../../lib/keymap-mode'
 import { whenNotEditing } from '../../../lib/when-not-editing'
 import { useAddConnection, useUpdateConnection } from '../../../queries/connection'
 import {
+  ADD_CONNECTION_FORM_ACCEPT_URI_DEFAULT_SHORTCUT,
+  ADD_CONNECTION_FORM_ESCAPE_INLINE_SHORTCUT,
+  ADD_CONNECTION_FORM_SUBMIT_SHORTCUT,
+  ADD_CONNECTION_FORM_TOGGLE_FIELD_SHORTCUT,
+  INLINE_ADD_CONNECTION_FOCUSED_FOOTER,
   INLINE_ADD_CONNECTION_REFOCUS_FOOTER,
   INLINE_ADD_CONNECTION_REFOCUS_SHORTCUT,
   toBindings,
@@ -24,13 +29,6 @@ import {
   formRefocusEnabled,
   type AddConnectionEscapeBehavior,
 } from './add-connection-form-focus'
-
-const FOCUSED_FOOTER_KEYBINDINGS: FooterKeybinding[] = [
-  { keys: 'tab', label: 'field' },
-  { keys: '→', label: 'local URI' },
-  { keys: 'enter', label: 'save' },
-  { keys: 'esc', label: 'leave form' },
-]
 
 const EMPTY_FOOTER_KEYBINDINGS: FooterKeybinding[] = []
 
@@ -121,7 +119,7 @@ export function AddConnectionForm({
       if (!showFooterKeybindings || !fieldsFocused) {
         return
       }
-      pushOverlayKeybindings(FOCUSED_FORM_FOOTER_OVERLAY_ID, FOCUSED_FOOTER_KEYBINDINGS)
+      pushOverlayKeybindings(FOCUSED_FORM_FOOTER_OVERLAY_ID, INLINE_ADD_CONNECTION_FOCUSED_FOOTER)
       return function clearFocusedFormFooterOverlay() {
         popOverlayKeybindings(FOCUSED_FORM_FOOTER_OVERLAY_ID)
       }
@@ -352,14 +350,14 @@ export function AddConnectionForm({
         ],
         bindings: [
           ...(canAcceptDefaultUri
-            ? [{ key: 'right' as const, cmd: 'connection-add.accept-uri-default' as const }]
+            ? toBindings([ADD_CONNECTION_FORM_ACCEPT_URI_DEFAULT_SHORTCUT])
             : []),
-          { key: 'return', cmd: 'connection-add.submit' },
-          { key: 'enter', cmd: 'connection-add.submit' },
-          { key: 'tab', cmd: 'connection-add.toggle-field' },
-          { key: 'shift+tab', cmd: 'connection-add.toggle-field' },
-          { key: 'escape', cmd: 'connection-add.escape' },
-          ...toBindings([INLINE_ADD_CONNECTION_REFOCUS_SHORTCUT]),
+          ...toBindings([
+            ADD_CONNECTION_FORM_SUBMIT_SHORTCUT,
+            ADD_CONNECTION_FORM_TOGGLE_FIELD_SHORTCUT,
+            ADD_CONNECTION_FORM_ESCAPE_INLINE_SHORTCUT,
+            INLINE_ADD_CONNECTION_REFOCUS_SHORTCUT,
+          ]),
         ],
       }
     },
