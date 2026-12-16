@@ -7,6 +7,12 @@ import { resolveAppVersion } from '../../../../lib/app-version'
 import { displayText } from '../../../../lib/display-text'
 import { errorMessageText } from '../../../../lib/error-message'
 import {
+  formatActiveRangeLabel,
+  formatNoLinesInRangeMessage,
+  probeLogFileCoverage,
+  rangeIsEntirelyAfterFile,
+} from '../../../../log-time-range'
+import {
   formatLogTailPreset,
   LOG_TAIL_LINE_PRESETS,
   MAX_LOG_TAIL_LINES,
@@ -44,12 +50,16 @@ import {
   toBindings,
 } from '../../../shortcuts'
 import { useLiveConnection } from '../../../stores/live-connection'
-import { useSession } from '../../../stores/session'
+import { resolveLogReadPath, useSession } from '../../../stores/session'
 import { useTheme } from '../../../stores/theme'
 import { type Theme } from '../../../theme'
 import '../../../lib/opentui-text-table'
 import { DbSelector } from '../../db-selector'
 import { useFooterKeybindings, useFooterStatus } from '../../footer-keybindings'
+import {
+  LOG_TIME_RANGE_ANCHOR_HINT_KEY,
+  LogTimeRangeDialog,
+} from '../../log-time-range-dialog'
 import { EnableProfilingDialog } from '../enable-profiling-dialog'
 import { SlowQueriesExportDialog } from '../export-dialog'
 import { LogTailDialog } from '../log-tail-dialog'
@@ -184,8 +194,13 @@ function StaticSlowQueriesPanel() {
   const queryPatterns = useSession((s) => s.queryPatterns)
   const logStore = useSession((s) => s.logStore)
   const logPath = useSession((s) => s.logPath)
+  const elevatedTempPath = useSession((s) => s.elevatedTempPath)
+  const logReadPath = resolveLogReadPath(logPath, elevatedTempPath)
   const logTailLines = useSession((s) => s.logTailLines)
+  const logTimeRange = useSession((s) => s.logTimeRange)
+  const logTimeRangeMeta = useSession((s) => s.logTimeRangeMeta)
   const setLogTailLines = useSession((s) => s.setLogTailLines)
+  const setLogTimeRange = useSession((s) => s.setLogTimeRange)
   const parseProgress = useSession((s) => s.parseProgress)
   const parseError = useSession((s) => s.parseError)
   const consumePendingSlowQueriesNav = useSession((s) => s.consumePendingSlowQueriesNav)
@@ -200,9 +215,11 @@ function StaticSlowQueriesPanel() {
   const [exportDialogOpen, setExportDialogOpen] = useState(false)
   const [exportDocument, setExportDocument] = useState<SlowQueriesExportDocument | null>(null)
   const [logTailDialogOpen, setLogTailDialogOpen] = useState(false)
+  const [timeRangeDialogOpen, setTimeRangeDialogOpen] = useState(false)
   const [transientStatus, setTransientStatus] = useState<string | null>(null)
   const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const logTailDialogOpenRef = useRef(false)
+  const timeRangeDialogOpenRef = useRef(false)
 
   const selectedIndexRef = useRef(0)
   const scrollOffsetRef = useRef(0)
@@ -228,14 +245,22 @@ function StaticSlowQueriesPanel() {
     queryPatterns != null
       ? formatWindowLabel(queryPatterns.windowStartMs, queryPatterns.windowEndMs)
       : 'no log'
+  const rangeLabel =
+    logTimeRange != null
+      ? formatActiveRangeLabel(logTimeRange.fromMs, logTimeRange.toMs, logTimeRange.zone)
+      : null
   const statusLabel =
     transientStatus ??
     (parseProgress != null
       ? `parsing… ${parseProgress}%`
-      : `tail ${formatLogTailPreset(logTailLines)} · ${windowLabel}`)
+      : rangeLabel != null
+        ? `range ${rangeLabel} · ${windowLabel}`
+        : `tail ${formatLogTailPreset(logTailLines)} · ${windowLabel}`)
 
   useFooterKeybindings(
-    exportDialogOpen || logTailDialogOpen ? [] : SLOW_QUERIES_STATIC_FOOTER,
+    exportDialogOpen || logTailDialogOpen || timeRangeDialogOpen
+      ? []
+      : SLOW_QUERIES_STATIC_FOOTER,
   )
   useFooterStatus(statusLabel)
 
@@ -270,6 +295,13 @@ function StaticSlowQueriesPanel() {
       logTailDialogOpenRef.current = logTailDialogOpen
     },
     [logTailDialogOpen],
+  )
+
+  useEffect(
+    function syncStaticTimeRangeDialogOpenRef() {
+      timeRangeDialogOpenRef.current = timeRangeDialogOpen
+    },
+    [timeRangeDialogOpen],
   )
 
   useEffect(
@@ -495,11 +527,26 @@ function StaticSlowQueriesPanel() {
               if (
                 exportDialogOpenRef.current ||
                 logTailDialogOpenRef.current ||
+                timeRangeDialogOpenRef.current ||
                 detailPatternId != null
               ) {
                 return
               }
               setLogTailDialogOpen(true)
+            },
+          },
+          {
+            name: 'log-time-range.open',
+            run() {
+              if (
+                exportDialogOpenRef.current ||
+                logTailDialogOpenRef.current ||
+                timeRangeDialogOpenRef.current ||
+                detailPatternId != null
+              ) {
+                return
+              }
+              setTimeRangeDialogOpen(true)
             },
           },
           {
@@ -516,6 +563,7 @@ function StaticSlowQueriesPanel() {
               shortcut.bindings.some((b) => b.cmd.startsWith('slow-queries.sort')) ||
               shortcut.bindings.some((b) => b.cmd === 'slow-queries.open-details') ||
               shortcut.bindings.some((b) => b.cmd === 'slow-queries.open-tail') ||
+              shortcut.bindings.some((b) => b.cmd === 'log-time-range.open') ||
               shortcut.bindings.some((b) => b.cmd === 'slow-queries.export-open')
             )
           }),
@@ -533,6 +581,7 @@ function StaticSlowQueriesPanel() {
       parseProgress,
       queryPatterns,
       showTransientStatus,
+      timeRangeDialogOpen,
     ],
   )
 
@@ -554,7 +603,9 @@ function StaticSlowQueriesPanel() {
       <box paddingLeft={1} paddingRight={1} flexShrink={0}>
         <text
           content={displayText(
-            `parsed last ${formatLogTailPreset(logTailLines)} lines · ${windowLabel}`,
+            rangeLabel != null
+              ? `range ${rangeLabel} · ${windowLabel}`
+              : `parsed last ${formatLogTailPreset(logTailLines)} lines · ${windowLabel}`,
           )}
           fg={theme.textMuted}
         />
@@ -585,7 +636,13 @@ function StaticSlowQueriesPanel() {
       {content == null ? (
         <box flexGrow={1} flexShrink={1} paddingLeft={1}>
           <text
-            content={parseProgress != null ? 'parsing log…' : 'no slow queries'}
+            content={
+              parseProgress != null
+                ? 'parsing log…'
+                : logTimeRangeMeta?.emptyMatch
+                  ? 'no lines in this range (see status)'
+                  : 'no slow queries'
+            }
             fg={theme.textMuted}
           />
         </box>
@@ -614,7 +671,7 @@ function StaticSlowQueriesPanel() {
       <LogTailDialog
         open={logTailDialogOpen}
         title="Log sample window"
-        subtitle="Last lines of the log file to parse (static Slow Queries / Logs)"
+        subtitle="Last lines of the log file to parse (static Slow Queries / Logs). Applying clears an active time range."
         currentLines={logTailLines}
         presets={LOG_TAIL_LINE_PRESETS}
         maxLines={MAX_LOG_TAIL_LINES}
@@ -627,6 +684,52 @@ function StaticSlowQueriesPanel() {
         }}
         onCancel={function cancelStaticLogTail() {
           setLogTailDialogOpen(false)
+        }}
+      />
+      <LogTimeRangeDialog
+        open={timeRangeDialogOpen}
+        logPath={logReadPath}
+        currentRange={logTimeRange}
+        isPending={parseProgress != null}
+        onApply={function applyStaticTimeRange(range) {
+          setTimeRangeDialogOpen(false)
+          void setLogTimeRange(range).then(async function afterStaticTimeRange() {
+            const meta = useSession.getState().logTimeRangeMeta
+            if (range == null) {
+              showTransientStatus('time range cleared')
+              return
+            }
+            if (meta?.emptyMatch) {
+              const state = useSession.getState()
+              const path = resolveLogReadPath(state.logPath, state.elevatedTempPath)
+              const coverage = path != null ? await probeLogFileCoverage(path) : null
+              if (coverage != null) {
+                showTransientStatus(
+                  formatNoLinesInRangeMessage({
+                    coverage,
+                    zone: range.zone,
+                    nowAnchoredPastFile:
+                      (range.anchor === 'now' || range.fromExpression.startsWith('now')) &&
+                      rangeIsEntirelyAfterFile(range, coverage),
+                    anchorAtLogEndKey: LOG_TIME_RANGE_ANCHOR_HINT_KEY,
+                  }),
+                )
+              } else {
+                showTransientStatus('No lines in this range.')
+              }
+            } else if (meta?.truncatedByByteCap) {
+              showTransientStatus('time range truncated to last 128MiB')
+            } else if (meta != null && meta.untimedLineCount > 0) {
+              showTransientStatus(`${meta.untimedLineCount} lines without timestamps skipped`)
+            } else {
+              showTransientStatus(
+                `range ${formatActiveRangeLabel(range.fromMs, range.toMs, range.zone)}`,
+              )
+            }
+          })
+        }}
+        onCancel={function cancelStaticTimeRange() {
+          setTimeRangeDialogOpen(false)
         }}
       />
       {exportDocument != null ? (
@@ -1113,6 +1216,12 @@ function LiveSlowQueriesDashboard({ snapshot, isPending }: LiveSlowQueriesDashbo
                 return
               }
               setSampleLimitDialogOpen(true)
+            },
+          },
+          {
+            name: 'log-time-range.open',
+            run() {
+              showTransientStatus('time range applies to static logs — press l for Static')
             },
           },
           {

@@ -38,7 +38,7 @@ export { nextTab, previousTab } from './dashboard'
 export { GLOBAL_ALWAYS_ON_SHORTCUTS, GLOBAL_BASE_SHORTCUTS } from './global'
 export { INDEXES_FOOTER, INDEXES_SHORTCUTS } from './indexes'
 export { LIVE_OPS_FOOTER, LIVE_OPS_SHORTCUTS } from './live-ops'
-export { LOGS_FOOTER, LOGS_SHORTCUTS } from './logs'
+export { LOGS_FOOTER, LOGS_RANGE_ACTIVE_FOOTER, LOGS_SHORTCUTS } from './logs'
 export { QUERY_DETAIL_SHORTCUTS, queryDetailFooter } from './query-detail'
 export {
   SLOW_QUERIES_CYCLE_DATABASE_KEYS,
