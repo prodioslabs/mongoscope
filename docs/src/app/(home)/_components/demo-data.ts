@@ -5,11 +5,11 @@
 
 /** Dashboard tabs: full name, mini-terminal label, and in-tab keys shown on the home page. */
 export const previewTabDefs = [
-  { name: 'Slow Queries', miniLabel: '1 Slow', keys: ['c', 'a', 'p', 'x'] },
+  { name: 'Slow Queries', miniLabel: '1 Slow', keys: ['c', 'a', 'p', 'b', 'x'] },
   { name: 'Live Ops', miniLabel: '2 Live', keys: ['x', 'e'] },
   { name: 'Replication', miniLabel: '3 Repl', keys: [] },
   { name: 'Indexes', miniLabel: '4 Indexes', keys: ['s', 'o', '[', ']'] },
-  { name: 'Logs', miniLabel: '5 Logs', keys: ['space', '/', 'f'] },
+  { name: 'Logs', miniLabel: '5 Logs', keys: ['space', '/', 'f', 'b'] },
 ] as const
 
 /** Page-global shortcut rows shared by the `?` dialog (and kept aligned with the keyboard section). */

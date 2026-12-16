@@ -70,7 +70,7 @@ Limits (match the parser):
 
 | Field | Meaning |
 | ----- | ------- |
-| First / last slow | First and last timestamps of this shape in the tailed log (ops above `slowms` only — not a true baseline) |
+| First / last slow | First and last timestamps of this shape in the current parse window (ops above `slowms` only — not a true baseline) |
 | Avg ms / volume sparklines | Latency and occurrence buckets over the parse window |
 | Early / late | Midpoint split of this pattern’s own span: count, avg ms, modal plan |
 | Regression score | Heuristic from avg ms, examined/returned, and plan mix; needs ≥5 samples in each half or marked low confidence. Sort with `g` on Static only |
