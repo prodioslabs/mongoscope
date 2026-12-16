@@ -1,4 +1,4 @@
-import { type FooterChip, type Shortcut } from './types'
+import { type FooterChip, type Shortcut, toFooter } from './types'
 
 export const WELCOME_SHORTCUTS: readonly Shortcut[] = [
   {
@@ -37,6 +37,16 @@ export const WELCOME_SHORTCUTS: readonly Shortcut[] = [
   },
 ]
 
+const toggleSectionShortcut = WELCOME_SHORTCUTS.find((shortcut) =>
+  shortcut.bindings.some((binding) => binding.cmd === 'welcome.toggle-section'),
+)!
+const retrySudoShortcut = WELCOME_SHORTCUTS.find((shortcut) =>
+  shortcut.bindings.some((binding) => binding.cmd === 'welcome.retry-sudo'),
+)!
+
+/** Display key for Welcome sudo retry (permission hint, footers). */
+export const WELCOME_RETRY_SUDO_KEYS = retrySudoShortcut.keys
+
 export const WELCOME_PARSING_FOOTER: FooterChip[] = [{ keys: '…', label: 'parsing' }]
 
 export const WELCOME_ELEVATED_CONFIRM_FOOTER: FooterChip[] = [
@@ -44,7 +54,7 @@ export const WELCOME_ELEVATED_CONFIRM_FOOTER: FooterChip[] = [
   { keys: 'esc', label: 'cancel' },
 ]
 
-export const WELCOME_PERMISSION_FOOTER: FooterChip[] = [
-  { keys: 'r', label: 'sudo' },
-  { keys: 'tab', label: 'section' },
-]
+export const WELCOME_PERMISSION_FOOTER: FooterChip[] = toFooter([
+  retrySudoShortcut,
+  toggleSectionShortcut,
+])

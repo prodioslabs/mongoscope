@@ -1,8 +1,9 @@
 import { ScrollBoxRenderable, TextAttributes, type CliRenderer } from '@opentui/core'
 import { useBindings } from '@opentui/keymap/react'
 import { useRenderer } from '@opentui/react'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { useEffect, useRef, useState } from 'react'
+import { displayText } from '../../../lib/display-text'
 import {
   elevatedFailureMessage,
   isDirectorySessionElevated,
@@ -12,15 +13,27 @@ import {
 import {
   filesFromListResult,
   listLogFiles,
-  MONGODB_DEFAULT_LOG_DIR,
   type ListLogFilesResult,
 } from '../../lib/list-log-files'
 import { type AppKeymapMode } from '../../lib/keymap-mode'
+import {
+  mongodbLogDirCandidates,
+  pathIsExistingDirectory,
+  resolveHomebrewPrefix,
+  type MongodbLogDirCandidate,
+} from '../../lib/mongodb-log-dir-candidates'
+import {
+  checkedDirectoryOutcome,
+  formatWelcomeEmptyStateText,
+  WELCOME_LOGS_LOADING_MESSAGE,
+  welcomeLogListPhase,
+} from '../../lib/welcome-empty-state'
 import {
   toBindings,
   toFooter,
   WELCOME_PARSING_FOOTER,
   WELCOME_PERMISSION_FOOTER,
+  WELCOME_RETRY_SUDO_KEYS,
   WELCOME_SHORTCUTS,
 } from '../../shortcuts'
 import { useFooterKeybindings } from '../footer-keybindings'
@@ -35,7 +48,18 @@ const PROGRESS_BAR_WIDTH = 24
 
 const WELCOME_IDLE_KEYBINDINGS = toFooter(WELCOME_SHORTCUTS)
 
-const INITIAL_LIST_RESULT: ListLogFilesResult = { status: 'empty' }
+type ConfirmPurpose = 'list' | 'read'
+
+type WelcomeSectionState = {
+  path: string
+  label: string
+  list: ListLogFilesResult
+  elevateError: string | null
+}
+
+type WelcomeScreenProps = {
+  logDir: string
+}
 
 const SCOPE = [
   '  ▄███████████▄  ',
@@ -46,12 +70,6 @@ const SCOPE = [
   '  ▀███████████▀  ',
 ].join('\n')
 
-type ConfirmPurpose = 'list' | 'read'
-
-type WelcomeScreenProps = {
-  logDir: string
-}
-
 export function WelcomeScreen({ logDir }: WelcomeScreenProps) {
   const theme = useTheme((s) => s.theme)
   const renderer = useRenderer() as CliRenderer
@@ -60,25 +78,29 @@ export function WelcomeScreen({ logDir }: WelcomeScreenProps) {
   const startParse = useSession((s) => s.startParse)
   const parsing = parseProgress !== null
 
-  const [mongoList, setMongoList] = useState<ListLogFilesResult>(INITIAL_LIST_RESULT)
-  const [dirList, setDirList] = useState<ListLogFilesResult>(INITIAL_LIST_RESULT)
+  const [listsLoaded, setListsLoaded] = useState(false)
+  const [sections, setSections] = useState<WelcomeSectionState[]>([])
   const [activeSection, setActiveSection] = useState(0)
-  const [selectedIndexes, setSelectedIndexes] = useState<[number, number]>([0, 0])
+  const [selectedIndexes, setSelectedIndexes] = useState<number[]>([])
   const [confirmDirectory, setConfirmDirectory] = useState<string | null>(null)
   const [confirmPurpose, setConfirmPurpose] = useState<ConfirmPurpose>('list')
   const [pendingReadPath, setPendingReadPath] = useState<string | null>(null)
   const [elevatePending, setElevatePending] = useState(false)
-  const [mongoElevateError, setMongoElevateError] = useState<string | null>(null)
-  const [dirElevateError, setDirElevateError] = useState<string | null>(null)
 
-  const mongoLogs = filesFromListResult(mongoList)
-  const dirLogs = filesFromListResult(dirList)
+  const listPhase = welcomeLogListPhase({
+    listsLoaded,
+    sections: sections.map((section) => ({
+      status: section.list.status,
+      fileCount: filesFromListResult(section.list).length,
+    })),
+  })
 
-  const activeList = activeSection === 0 ? mongoList : dirList
+  const activeList = sections[activeSection]?.list
   const needsSudoFooter =
     !parsing &&
     confirmDirectory == null &&
-    (activeList.status === 'permission_denied' ||
+    listsLoaded &&
+    ((activeList != null && activeList.status === 'permission_denied') ||
       (parseError != null && isPermissionDeniedMessage(parseError)))
 
   useFooterKeybindings(
@@ -92,21 +114,34 @@ export function WelcomeScreen({ logDir }: WelcomeScreenProps) {
   useEffect(
     function loadLogFileLists() {
       let cancelled = false
+      setListsLoaded(false)
 
       async function load() {
-        const [mongoResult, dirResult] = await Promise.all([
-          listLogFiles(MONGODB_DEFAULT_LOG_DIR),
-          listLogFiles(logDir),
-        ])
+        const homebrewPrefix = resolveHomebrewPrefix(
+          { HOMEBREW_PREFIX: process.env.HOMEBREW_PREFIX },
+          pathIsExistingDirectory,
+        )
+        const candidates = mongodbLogDirCandidates({
+          platform: process.platform,
+          homebrewPrefix,
+          logDir,
+          directoryExists: pathIsExistingDirectory,
+        })
+        const results = await Promise.all(
+          candidates.map((candidate) => listLogFiles(candidate.path)),
+        )
         if (cancelled) {
           return
         }
 
-        setMongoList(mongoResult)
-        setDirList(dirResult)
-        setMongoElevateError(null)
-        setDirElevateError(null)
-        setSelectedIndexes([0, 0])
+        setSections(
+          candidates.map((candidate, index) =>
+            sectionFromCandidate(candidate, results[index] ?? { status: 'empty' }),
+          ),
+        )
+        setSelectedIndexes(candidates.map(() => 0))
+        setActiveSection(0)
+        setListsLoaded(true)
       }
 
       void load()
@@ -120,31 +155,29 @@ export function WelcomeScreen({ logDir }: WelcomeScreenProps) {
 
   useEffect(
     function clampSelectionToFiles() {
-      setSelectedIndexes(([mongoIndex, dirIndex]) => [
-        mongoLogs.length === 0 ? 0 : Math.min(mongoIndex, mongoLogs.length - 1),
-        dirLogs.length === 0 ? 0 : Math.min(dirIndex, dirLogs.length - 1),
-      ])
+      setSelectedIndexes((indexes) =>
+        sections.map((section, sectionIndex) => {
+          const fileCount = filesFromListResult(section.list).length
+          const current = indexes[sectionIndex] ?? 0
+          if (fileCount === 0) {
+            return 0
+          }
+          return Math.min(current, fileCount - 1)
+        }),
+      )
     },
-    [mongoLogs.length, dirLogs.length],
+    [sections],
   )
 
   const activeSectionRef = useRef(activeSection)
   const selectedIndexesRef = useRef(selectedIndexes)
-  const mongoLogsRef = useRef(mongoLogs)
-  const dirLogsRef = useRef(dirLogs)
-  const mongoListRef = useRef(mongoList)
-  const dirListRef = useRef(dirList)
-  const logDirRef = useRef(logDir)
+  const sectionsRef = useRef(sections)
   const elevatePendingRef = useRef(elevatePending)
   const parseErrorRef = useRef(parseError)
 
   activeSectionRef.current = activeSection
   selectedIndexesRef.current = selectedIndexes
-  mongoLogsRef.current = mongoLogs
-  dirLogsRef.current = dirLogs
-  mongoListRef.current = mongoList
-  dirListRef.current = dirList
-  logDirRef.current = logDir
+  sectionsRef.current = sections
   elevatePendingRef.current = elevatePending
   parseErrorRef.current = parseError
 
@@ -154,24 +187,34 @@ export function WelcomeScreen({ logDir }: WelcomeScreenProps) {
     setConfirmDirectory(directory)
   }
 
+  function setElevateErrorForDirectory(directory: string, message: string | null) {
+    setSections((current) =>
+      current.map((section) =>
+        section.path === directory ? { ...section, elevateError: message } : section,
+      ),
+    )
+  }
+
   async function analyzeSelectedFile() {
-    const section = activeSectionRef.current
-    const files = section === 0 ? mongoLogsRef.current : dirLogsRef.current
-    const name = files[selectedIndexesRef.current[section] ?? 0]
+    const section = sectionsRef.current[activeSectionRef.current]
+    if (section == null) {
+      return
+    }
+    const files = filesFromListResult(section.list)
+    const name = files[selectedIndexesRef.current[activeSectionRef.current] ?? 0]
     if (!name) {
       return
     }
-    const dir = section === 0 ? MONGODB_DEFAULT_LOG_DIR : logDirRef.current
-    const path = join(dir, name)
+    const path = join(section.path, name)
 
-    if (isDirectorySessionElevated(dir)) {
+    if (isDirectorySessionElevated(section.path)) {
       await startParse(path, { elevatedRenderer: renderer })
       return
     }
 
     const result = await startParse(path)
     if (result === 'permission_denied') {
-      openConfirm(dir, 'read', path)
+      openConfirm(section.path, 'read', path)
     }
   }
 
@@ -179,53 +222,61 @@ export function WelcomeScreen({ logDir }: WelcomeScreenProps) {
     if (elevatePendingRef.current) {
       return
     }
-    const section = activeSectionRef.current
-    const list = section === 0 ? mongoListRef.current : dirListRef.current
-    const dir = section === 0 ? MONGODB_DEFAULT_LOG_DIR : logDirRef.current
+    const section = sectionsRef.current[activeSectionRef.current]
+    if (section == null) {
+      return
+    }
 
-    if (list.status === 'permission_denied') {
-      openConfirm(dir, 'list', null)
+    if (section.list.status === 'permission_denied') {
+      openConfirm(section.path, 'list', null)
       return
     }
 
     const error = parseErrorRef.current
     if (error != null && isPermissionDeniedMessage(error)) {
-      const files = section === 0 ? mongoLogsRef.current : dirLogsRef.current
-      const name = files[selectedIndexesRef.current[section] ?? 0]
+      const files = filesFromListResult(section.list)
+      const name = files[selectedIndexesRef.current[activeSectionRef.current] ?? 0]
       if (name) {
-        openConfirm(dir, 'read', join(dir, name))
-        return
+        openConfirm(section.path, 'read', join(section.path, name))
       }
     }
   }
 
-  function retrySudoForSection(section: number) {
+  function retrySudoForSection(sectionIndex: number) {
     if (parsing || elevatePendingRef.current) {
       return
     }
-    activeSectionRef.current = section
-    setActiveSection(section)
+    activeSectionRef.current = sectionIndex
+    setActiveSection(sectionIndex)
     requestSudoForActiveSection()
   }
 
   useBindings(
     function createWelcomeScreenLayer() {
-      function logFilesForSection(section: number) {
-        return section === 0 ? mongoLogsRef.current : dirLogsRef.current
+      function logFilesForSection(sectionIndex: number) {
+        const section = sectionsRef.current[sectionIndex]
+        if (section == null) {
+          return [] as string[]
+        }
+        return filesFromListResult(section.list)
       }
 
-      function selectIndexInSection(section: number, index: number) {
+      function selectIndexInSection(sectionIndex: number, index: number) {
         setSelectedIndexes((indexes) => {
-          if (indexes[section] === index) {
+          if (indexes[sectionIndex] === index) {
             return indexes
           }
-          const next = [...indexes] as [number, number]
-          next[section] = index
+          const next = [...indexes]
+          next[sectionIndex] = index
           return next
         })
       }
 
       function navigateSelection(delta: number) {
+        const sectionCount = sectionsRef.current.length
+        if (sectionCount === 0) {
+          return
+        }
         const section = activeSectionRef.current
         const files = logFilesForSection(section)
         const nextIndex = (selectedIndexesRef.current[section] ?? 0) + delta
@@ -235,7 +286,7 @@ export function WelcomeScreen({ logDir }: WelcomeScreenProps) {
           return
         }
 
-        const otherSection = 1 - section
+        const otherSection = (section + (delta < 0 ? sectionCount - 1 : 1)) % sectionCount
         const otherSectionFiles = logFilesForSection(otherSection)
         setActiveSection(otherSection)
         if (otherSectionFiles.length > 0) {
@@ -245,7 +296,7 @@ export function WelcomeScreen({ logDir }: WelcomeScreenProps) {
 
       return {
         appMode: 'base' satisfies AppKeymapMode,
-        enabled: !parsing && confirmDirectory == null && !elevatePending,
+        enabled: !parsing && confirmDirectory == null && !elevatePending && listsLoaded,
         commands: [
           {
             name: 'welcome.analyze',
@@ -256,7 +307,11 @@ export function WelcomeScreen({ logDir }: WelcomeScreenProps) {
           {
             name: 'welcome.toggle-section',
             run() {
-              setActiveSection((section) => 1 - section)
+              const sectionCount = sectionsRef.current.length
+              if (sectionCount === 0) {
+                return
+              }
+              setActiveSection((section) => (section + 1) % sectionCount)
             },
           },
           {
@@ -281,7 +336,7 @@ export function WelcomeScreen({ logDir }: WelcomeScreenProps) {
         bindings: toBindings(WELCOME_SHORTCUTS),
       }
     },
-    [confirmDirectory, elevatePending, parsing, renderer],
+    [confirmDirectory, elevatePending, listsLoaded, parsing, renderer],
   )
 
   async function runElevatedConfirm() {
@@ -303,24 +358,19 @@ export function WelcomeScreen({ logDir }: WelcomeScreenProps) {
       setConfirmDirectory(null)
       setPendingReadPath(null)
 
-      const isMongoDir = directory === MONGODB_DEFAULT_LOG_DIR
       if (!result.ok) {
-        if (isMongoDir) {
-          setMongoElevateError(result.message)
-        } else {
-          setDirElevateError(result.message)
-        }
+        setElevateErrorForDirectory(directory, result.message)
         return
       }
 
-      if (isMongoDir) {
-        setMongoList(result.value)
-        setMongoElevateError(null)
-      } else {
-        setDirList(result.value)
-        setDirElevateError(null)
-      }
-      setSelectedIndexes([0, 0])
+      setSections((current) =>
+        current.map((section) =>
+          section.path === directory
+            ? { ...section, list: result.value, elevateError: null }
+            : section,
+        ),
+      )
+      setSelectedIndexes((indexes) => indexes.map(() => 0))
       return
     }
 
@@ -337,17 +387,26 @@ export function WelcomeScreen({ logDir }: WelcomeScreenProps) {
 
     if (result !== 'ok') {
       const message = useSession.getState().parseError ?? elevatedFailureMessage('other')
-      if (directory === MONGODB_DEFAULT_LOG_DIR) {
-        setMongoElevateError(message)
-      } else {
-        setDirElevateError(message)
-      }
-    } else if (directory === MONGODB_DEFAULT_LOG_DIR) {
-      setMongoElevateError(null)
+      setElevateErrorForDirectory(directory, message)
     } else {
-      setDirElevateError(null)
+      setElevateErrorForDirectory(directory, null)
     }
   }
+
+  const emptyStateText =
+    listPhase === 'empty'
+      ? formatWelcomeEmptyStateText(
+          sections.map((section) => ({
+            absolutePath: resolve(section.path),
+            outcome: checkedDirectoryOutcome(section.list.status),
+          })),
+        )
+      : ''
+
+  const sectionsToRender =
+    listPhase === 'empty'
+      ? sections.filter((section) => section.list.status === 'permission_denied')
+      : sections
 
   return (
     <box
@@ -366,13 +425,13 @@ export function WelcomeScreen({ logDir }: WelcomeScreenProps) {
         justifyContent="center"
         marginBottom={2}
       >
-        <text content={SCOPE} fg={theme.accent} />
+        <text content={displayText(SCOPE)} fg={theme.accent} />
         <box flexDirection="column" alignItems="flex-start">
           <ascii-font text="MongoScope" color={theme.text} />
-          <text content="a lens into your MongoDB" fg={theme.textMuted} />
+          <text content={displayText('a lens into your MongoDB')} fg={theme.textMuted} />
         </box>
       </box>
-      <text content="Select a log file to analyze" fg={theme.textMuted} />
+      <text content={displayText('Select a log file to analyze')} fg={theme.textMuted} />
       <box
         flexDirection="column"
         paddingLeft={1}
@@ -380,55 +439,61 @@ export function WelcomeScreen({ logDir }: WelcomeScreenProps) {
         width={MAX_SECTION_WIDTH}
         maxWidth={MAX_SECTION_WIDTH}
       >
-        <LogFileSection
-          sectionId="mongo"
-          title="MongoDB logs"
-          dir={MONGODB_DEFAULT_LOG_DIR}
-          list={mongoList}
-          elevateError={mongoElevateError}
-          active={activeSection === 0}
-          selectedIndex={selectedIndexes[0]}
-          onSelectIndex={(index) => {
-            if (parsing) {
-              return
-            }
-            setActiveSection(0)
-            setSelectedIndexes((indexes) => [index, indexes[1]])
-          }}
-          onRetrySudo={() => {
-            retrySudoForSection(0)
-          }}
-        />
-        <LogFileSection
-          sectionId="log-dir"
-          title="Log directory"
-          dir={logDir}
-          list={dirList}
-          elevateError={dirElevateError}
-          active={activeSection === 1}
-          selectedIndex={selectedIndexes[1]}
-          onSelectIndex={(index) => {
-            if (parsing) {
-              return
-            }
-            setActiveSection(1)
-            setSelectedIndexes((indexes) => [indexes[0], index])
-          }}
-          onRetrySudo={() => {
-            retrySudoForSection(1)
-          }}
-        />
+        {listPhase === 'loading' ? (
+          <text content={displayText(WELCOME_LOGS_LOADING_MESSAGE)} fg={theme.textMuted} />
+        ) : null}
+        {listPhase === 'empty' ? (
+          <box flexDirection="column" marginBottom={sectionsToRender.length > 0 ? 1 : 0}>
+            {emptyStateText.split('\n').map((line, index) => (
+              <text
+                key={`empty-${index}`}
+                content={displayText(line === '' ? ' ' : line)}
+                fg={theme.textMuted}
+              />
+            ))}
+          </box>
+        ) : null}
+        {listPhase !== 'loading'
+          ? sectionsToRender.map((section) => {
+              const sectionIndex = sections.findIndex((entry) => entry.path === section.path)
+              return (
+                <LogFileSection
+                  key={section.path}
+                  sectionId={`section-${section.path}`}
+                  title={section.label}
+                  dir={section.path}
+                  list={section.list}
+                  elevateError={section.elevateError}
+                  active={activeSection === sectionIndex}
+                  selectedIndex={selectedIndexes[sectionIndex] ?? 0}
+                  onSelectIndex={(index) => {
+                    if (parsing) {
+                      return
+                    }
+                    setActiveSection(sectionIndex)
+                    setSelectedIndexes((indexes) => {
+                      const next = [...indexes]
+                      next[sectionIndex] = index
+                      return next
+                    })
+                  }}
+                  onRetrySudo={() => {
+                    retrySudoForSection(sectionIndex)
+                  }}
+                />
+              )
+            })
+          : null}
         {parseProgress !== null ? (
           <box flexDirection="column" marginTop={1} gap={0}>
-            <text fg={theme.textMuted}>
-              Parsing… {parseProgress}% {progressBar(parseProgress)}
-            </text>
+            <text
+              content={displayText(`Parsing… ${parseProgress}% ${progressBar(parseProgress)}`)}
+              fg={theme.textMuted}
+            />
           </box>
         ) : null}
         {parseError ? (
-          <text fg={theme.error} marginTop={1}>
-            {parseError}
-          </text>
+          <text content={displayText(parseError)} fg={theme.error} marginTop={1} />
         ) : null}
       </box>
       <ElevatedLogAccessDialog
@@ -452,16 +517,23 @@ export function WelcomeScreen({ logDir }: WelcomeScreenProps) {
           if (directory == null) {
             return
           }
-          const message = elevatedFailureMessage('cancelled')
-          if (directory === MONGODB_DEFAULT_LOG_DIR) {
-            setMongoElevateError(message)
-          } else {
-            setDirElevateError(message)
-          }
+          setElevateErrorForDirectory(directory, elevatedFailureMessage('cancelled'))
         }}
       />
     </box>
   )
+}
+
+function sectionFromCandidate(
+  candidate: MongodbLogDirCandidate,
+  list: ListLogFilesResult,
+): WelcomeSectionState {
+  return {
+    path: candidate.path,
+    label: candidate.label,
+    list,
+    elevateError: null,
+  }
 }
 
 function progressBar(percent: number): string {
@@ -559,24 +631,28 @@ function LogFileSection({
             paddingRight={1}
           >
             <text
-              content={name}
+              content={displayText(name)}
               fg={fg}
               attributes={highlighted ? TextAttributes.BOLD : undefined}
               flexGrow={1}
             />
-            <text flexShrink={0} content={highlighted ? '●' : ' '} fg={fg} />
+            <text flexShrink={0} content={displayText(highlighted ? '●' : ' ')} fg={fg} />
           </box>
         )
       })
     ) : (
       <box flexDirection="column">
         <text
-          content={status.content}
+          content={displayText(status.content)}
           fg={status.tone === 'error' ? theme.error : theme.textMuted}
         />
         {showPermissionRetry ? (
           <text
-            content={active ? 'r retry with sudo' : 'select section, then r for sudo'}
+            content={displayText(
+              active
+                ? `${WELCOME_RETRY_SUDO_KEYS} retry with sudo`
+                : `select section, then ${WELCOME_RETRY_SUDO_KEYS} for sudo`,
+            )}
             fg={theme.accent}
             onMouseDown={() => {
               if (active) {
@@ -585,7 +661,9 @@ function LogFileSection({
             }}
           />
         ) : null}
-        {elevateError != null ? <text content={elevateError} fg={theme.error} /> : null}
+        {elevateError != null ? (
+          <text content={displayText(elevateError)} fg={theme.error} />
+        ) : null}
       </box>
     )
 
@@ -598,9 +676,10 @@ function LogFileSection({
       paddingLeft={1}
       paddingRight={1}
     >
-      <text fg={active ? theme.accent : theme.textMuted}>
-        {title} ({dir})
-      </text>
+      <text
+        content={displayText(`${title} (${dir})`)}
+        fg={active ? theme.accent : theme.textMuted}
+      />
       {needsScroll ? (
         <scrollbox
           ref={scrollRef}
