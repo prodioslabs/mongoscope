@@ -7,12 +7,14 @@ function applyOptions(args: Argv) {
   return args
     .option('log-path', {
       type: 'string',
-      description: 'Path of the log file to analyze',
+      description:
+        'Parse this MongoDB log file on startup and skip Welcome (must be an existing file)',
     })
     .option('log-dir', {
       type: 'string',
       default: '.',
-      description: 'Directory containing log files to analyze',
+      description:
+        'Extra directory listed on Welcome alongside platform log folders (default: current directory)',
     })
     .option('uri', {
       type: 'string',
