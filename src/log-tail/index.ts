@@ -7,6 +7,7 @@ export {
   lineMatchesSearch,
   parseCustomFilterExpression,
 } from './filter'
+export { tailLinesFromLogStore } from './from-log-store'
 export { extractGetLogLines } from './get-log-lines'
 export {
   createGetLogPoller,

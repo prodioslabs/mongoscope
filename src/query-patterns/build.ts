@@ -35,7 +35,19 @@ type MutablePattern = {
   lastSeenSlowMs: number
 }
 
-export async function buildQueryPatternStore(store: LogStore): Promise<QueryPatternStore> {
+export type BuildQueryPatternStoreOptions = {
+  /**
+   * When set (e.g. user time range), use these as the trend-bucket axis instead of
+   * the tight min/max of slow rows in the store.
+   */
+  windowStartMs?: number
+  windowEndMs?: number
+}
+
+export async function buildQueryPatternStore(
+  store: LogStore,
+  options?: BuildQueryPatternStoreOptions,
+): Promise<QueryPatternStore> {
   const startedAt = performance.now()
 
   const slowRows: number[] = []
@@ -64,16 +76,38 @@ export async function buildQueryPatternStore(store: LogStore): Promise<QueryPatt
   }
 
   if (slowRows.length === 0 || !Number.isFinite(windowStartMs)) {
+    const emptyStart = options?.windowStartMs
+    const emptyEnd = options?.windowEndMs
     return {
       patterns: [],
-      windowStartMs: 0,
-      windowEndMs: 0,
+      windowStartMs:
+        emptyStart != null && Number.isFinite(emptyStart)
+          ? emptyStart
+          : emptyEnd != null && Number.isFinite(emptyEnd)
+            ? emptyEnd
+            : 0,
+      windowEndMs:
+        emptyEnd != null && Number.isFinite(emptyEnd)
+          ? emptyEnd
+          : emptyStart != null && Number.isFinite(emptyStart)
+            ? emptyStart
+            : 0,
       slowQueryCount: 0,
       buildDurationMs: Math.round(performance.now() - startedAt),
       indexMarkers: [],
     }
   }
 
+  if (windowEndMs < windowStartMs) {
+    windowEndMs = windowStartMs
+  }
+
+  if (options?.windowStartMs != null && Number.isFinite(options.windowStartMs)) {
+    windowStartMs = options.windowStartMs
+  }
+  if (options?.windowEndMs != null && Number.isFinite(options.windowEndMs)) {
+    windowEndMs = options.windowEndMs
+  }
   if (windowEndMs < windowStartMs) {
     windowEndMs = windowStartMs
   }
