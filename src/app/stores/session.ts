@@ -1,12 +1,14 @@
 import { access, constants, stat } from 'node:fs/promises'
 import { match } from 'ts-pattern'
 import { create } from 'zustand'
+import type { AppliedLogTimeRange } from '../../log-time-range'
 import {
   DEFAULT_LOG_TAIL_LINES,
   LogStore,
   MAX_READ_BYTES,
   clampLogTailLines,
   parseLogFileTail,
+  parseLogFileTimeRange,
 } from '../../parser'
 import {
   DEFAULT_PROFILE_FETCH_LIMIT,
@@ -22,6 +24,26 @@ import {
   type SuspendableRenderer,
 } from '../lib/elevated-log-access'
 import { useLogTailStore } from './log-tail'
+
+type LogTimeRangeMeta = {
+  untimedLineCount: number
+  truncatedByByteCap: boolean
+  emptyMatch: boolean
+}
+
+/**
+ * Path that is safe to open for coverage / re-parse. Prefer the elevated sudo
+ * temp copy when Welcome loaded a root-owned log; otherwise the original path.
+ */
+export function resolveLogReadPath(
+  logPath: string | null,
+  elevatedTempPath: string | null,
+): string | null {
+  if (elevatedTempPath != null && elevatedTempPath !== '') {
+    return elevatedTempPath
+  }
+  return logPath
+}
 
 type AppScreen = 'welcome' | 'dashboard'
 
@@ -109,6 +131,13 @@ type SessionState = {
   queryPatterns: QueryPatternStore | null
   /** Last-N-lines window for static Slow Queries parse (welcome / reparse). */
   logTailLines: number
+  /**
+   * Session-only inclusive time filter for static analysis. Null = use log tail lines.
+   * Reset when a new log file is loaded.
+   */
+  logTimeRange: AppliedLogTimeRange | null
+  /** Last range-parse diagnostics (untimed / byte-cap / empty match). */
+  logTimeRangeMeta: LogTimeRangeMeta | null
   /** How many newest system.profile docs to fetch in live Slow Queries. */
   profilerFetchLimit: number
   /** Static file vs live profiler; live only meaningful when a connection is selected. */
@@ -137,6 +166,8 @@ type SessionState = {
   setSlowQueriesSource: (source: DataSourceMode) => void
   setLogsSource: (source: DataSourceMode) => void
   setLogTailLines: (lines: number) => Promise<void>
+  /** Apply or clear a static time range (reparses; keeps prior view until ready). */
+  setLogTimeRange: (range: AppliedLogTimeRange | null) => Promise<void>
   setProfilerFetchLimit: (limit: number) => void
   goToWelcome: () => void
   startParse: (
@@ -181,22 +212,40 @@ async function clearElevatedTemp(
   await unlinkElevatedTempFile(previous)
 }
 
-async function runTailParse(
-  path: string,
-  maxLines: number,
-  get: () => SessionState,
-  set: (partial: Partial<SessionState>) => void,
-  elevatedRenderer?: SuspendableRenderer,
-): Promise<'ok' | 'permission_denied' | 'error'> {
+type RunLogParseOptions = {
+  path: string
+  maxLines: number
+  timeRange: AppliedLogTimeRange | null
+  get: () => SessionState
+  set: (partial: Partial<SessionState>) => void
+  elevatedRenderer?: SuspendableRenderer
+  /** When true, leave prior logStore/queryPatterns visible until the new parse succeeds. */
+  keepPreviousView: boolean
+}
+
+async function runLogParse(options: RunLogParseOptions): Promise<'ok' | 'permission_denied' | 'error'> {
+  const { path, maxLines, timeRange, get, set, elevatedRenderer, keepPreviousView } = options
   const startedAt = performance.now()
-  set({
-    logPath: path,
-    logStore: null,
-    queryPatterns: null,
-    parseProgress: 0,
-    parseDurationMs: null,
-    parseError: null,
-  })
+
+  if (keepPreviousView) {
+    set({
+      logPath: path,
+      parseProgress: 0,
+      parseDurationMs: null,
+      parseError: null,
+    })
+  } else {
+    set({
+      logPath: path,
+      logStore: null,
+      queryPatterns: null,
+      logTimeRange: null,
+      logTimeRangeMeta: null,
+      parseProgress: 0,
+      parseDurationMs: null,
+      parseError: null,
+    })
+  }
 
   let readPath = path
   let createdTemp: string | null = null
@@ -215,8 +264,9 @@ async function runTailParse(
           parseProgress: null,
           parseDurationMs: null,
           parseError: materialized.message,
-          logStore: null,
-          queryPatterns: null,
+          ...(keepPreviousView
+            ? {}
+            : { logStore: null, queryPatterns: null, logTimeRange: null, logTimeRangeMeta: null }),
         })
         return materialized.kind === 'denied' || materialized.kind === 'cancelled'
           ? 'permission_denied'
@@ -226,7 +276,7 @@ async function runTailParse(
       readPath = materialized.value
       set({ elevatedTempPath: createdTemp })
     } else if (existingTemp != null) {
-      // Re-parse (e.g. log-tail size change) from the elevated temp copy.
+      // Re-parse (e.g. log-tail size / time-range change) from the elevated temp copy.
       readPath = existingTemp
     } else {
       try {
@@ -237,8 +287,9 @@ async function runTailParse(
             parseProgress: null,
             parseDurationMs: null,
             parseError: 'Permission denied reading this log file — press r to retry with sudo',
-            logStore: null,
-            queryPatterns: null,
+            ...(keepPreviousView
+              ? {}
+              : { logStore: null, queryPatterns: null, logTimeRange: null, logTimeRangeMeta: null }),
           })
           return 'permission_denied'
         }
@@ -247,22 +298,50 @@ async function runTailParse(
     }
 
     const { size } = await stat(readPath)
-    const store = await parseLogFileTail(readPath, {
-      maxLines,
-      onProgress({ bytesRead }) {
-        set({ parseProgress: progressPercent(bytesRead, size) })
-      },
-    })
-    const queryPatterns = await buildQueryPatternStore(store)
+    let store: LogStore
+    let timeRangeMeta: LogTimeRangeMeta | null = null
+
+    if (timeRange != null) {
+      const ranged = await parseLogFileTimeRange(readPath, {
+        range: { fromMs: timeRange.fromMs, toMs: timeRange.toMs },
+        onProgress({ bytesRead }) {
+          set({ parseProgress: progressPercent(bytesRead, size || 1) })
+        },
+      })
+      store = ranged.store
+      timeRangeMeta = {
+        untimedLineCount: ranged.untimedLineCount,
+        truncatedByByteCap: ranged.truncatedByByteCap,
+        emptyMatch: ranged.matchedLineCount === 0,
+      }
+    } else {
+      store = await parseLogFileTail(readPath, {
+        maxLines,
+        onProgress({ bytesRead }) {
+          set({ parseProgress: progressPercent(bytesRead, size) })
+        },
+      })
+    }
+
+    const windowOverride =
+      timeRange == null
+        ? undefined
+        : {
+            ...(timeRange.fromMs != null ? { windowStartMs: timeRange.fromMs } : {}),
+            ...(timeRange.toMs != null ? { windowEndMs: timeRange.toMs } : {}),
+          }
+    const queryPatterns = await buildQueryPatternStore(store, windowOverride)
     set({
       logPath: path,
       logStore: store,
       queryPatterns,
+      logTimeRange: timeRange,
+      logTimeRangeMeta: timeRangeMeta,
       parseProgress: null,
       parseDurationMs: Math.round(performance.now() - startedAt),
       parseError: null,
       screen: 'dashboard',
-      activeTab: 'slow-queries',
+      ...(keepPreviousView ? {} : { activeTab: 'slow-queries' as const }),
     })
     return 'ok'
   } catch (error) {
@@ -275,8 +354,9 @@ async function runTailParse(
         parseProgress: null,
         parseDurationMs: null,
         parseError: 'Permission denied reading this log file — press r to retry with sudo',
-        logStore: null,
-        queryPatterns: null,
+        ...(keepPreviousView
+          ? {}
+          : { logStore: null, queryPatterns: null, logTimeRange: null, logTimeRangeMeta: null }),
       })
       return 'permission_denied'
     }
@@ -285,8 +365,9 @@ async function runTailParse(
       parseProgress: null,
       parseDurationMs: null,
       parseError: message,
-      logStore: null,
-      queryPatterns: null,
+      ...(keepPreviousView
+        ? {}
+        : { logStore: null, queryPatterns: null, logTimeRange: null, logTimeRangeMeta: null }),
     })
     return 'error'
   }
@@ -305,6 +386,8 @@ export const useSession = create<SessionState>((set, get) => ({
   logStore: null,
   queryPatterns: null,
   logTailLines: DEFAULT_LOG_TAIL_LINES,
+  logTimeRange: null,
+  logTimeRangeMeta: null,
   profilerFetchLimit: DEFAULT_PROFILE_FETCH_LIMIT,
   slowQueriesSource: 'static',
   logsSource: 'static',
@@ -436,16 +519,66 @@ export const useSession = create<SessionState>((set, get) => ({
       return
     }
     const next = clampLogTailLines(lines)
-    if (next === get().logTailLines && get().logStore != null) {
+    if (
+      next === get().logTailLines &&
+      get().logStore != null &&
+      get().logTimeRange == null
+    ) {
       return
     }
-    set({ logTailLines: next })
+    set({ logTailLines: next, logTimeRange: null, logTimeRangeMeta: null })
     const path = get().logPath
     if (path == null) {
       return
     }
     useLogTailStore.getState().teardown()
-    await runTailParse(path, next, get, set)
+    await runLogParse({
+      path,
+      maxLines: next,
+      timeRange: null,
+      get,
+      set,
+      keepPreviousView: true,
+    })
+  },
+
+  async setLogTimeRange(range) {
+    if (get().parseProgress !== null) {
+      return
+    }
+    const path = get().logPath
+    if (path == null) {
+      return
+    }
+    const current = get().logTimeRange
+    if (
+      range == null &&
+      current == null &&
+      get().logStore != null
+    ) {
+      return
+    }
+    if (
+      range != null &&
+      current != null &&
+      range.fromMs === current.fromMs &&
+      range.toMs === current.toMs &&
+      range.fromExpression === current.fromExpression &&
+      range.toExpression === current.toExpression &&
+      range.zone === current.zone &&
+      range.anchor === current.anchor
+    ) {
+      return
+    }
+    useLogTailStore.getState().teardown()
+    await runLogParse({
+      path,
+      maxLines: get().logTailLines,
+      timeRange: range,
+      get,
+      set,
+      keepPreviousView: true,
+    })
   },
 
   setProfilerFetchLimit(limit) {
@@ -471,8 +604,18 @@ export const useSession = create<SessionState>((set, get) => ({
     set({
       slowQueriesSource: 'static',
       logsSource: 'static',
+      logTimeRange: null,
+      logTimeRangeMeta: null,
     })
-    return await runTailParse(path, get().logTailLines, get, set, options?.elevatedRenderer)
+    return await runLogParse({
+      path,
+      maxLines: get().logTailLines,
+      timeRange: null,
+      get,
+      set,
+      elevatedRenderer: options?.elevatedRenderer,
+      keepPreviousView: false,
+    })
   },
 
   resetToWelcome() {
@@ -491,6 +634,8 @@ export const useSession = create<SessionState>((set, get) => ({
       logStore: null,
       queryPatterns: null,
       logTailLines: DEFAULT_LOG_TAIL_LINES,
+      logTimeRange: null,
+      logTimeRangeMeta: null,
       profilerFetchLimit: DEFAULT_PROFILE_FETCH_LIMIT,
       slowQueriesSource: 'static',
       logsSource: 'static',

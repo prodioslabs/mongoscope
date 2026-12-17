@@ -38,7 +38,20 @@ export { nextTab, previousTab } from './dashboard'
 export { GLOBAL_ALWAYS_ON_SHORTCUTS, GLOBAL_BASE_SHORTCUTS } from './global'
 export { INDEXES_FOOTER, INDEXES_SHORTCUTS } from './indexes'
 export { LIVE_OPS_FOOTER, LIVE_OPS_SHORTCUTS } from './live-ops'
-export { LOGS_FOOTER, LOGS_SHORTCUTS } from './logs'
+export {
+  LOG_TIME_RANGE_DIALOG_EDITING_SHORTCUTS,
+  LOG_TIME_RANGE_DIALOG_FOOTER,
+  LOG_TIME_RANGE_DIALOG_HINT,
+  LOG_TIME_RANGE_DIALOG_SHORTCUTS,
+  LOG_TIME_RANGE_OPEN_SHORTCUT,
+  LOG_TIME_RANGE_CLEAR_SHORTCUT,
+} from './log-time-range'
+export {
+  LOGS_FOOTER,
+  LOGS_RANGE_ACTIVE_FOOTER,
+  LOGS_SHORTCUTS,
+  LOGS_TOGGLE_SOURCE_KEYS,
+} from './logs'
 export { QUERY_DETAIL_SHORTCUTS, queryDetailFooter } from './query-detail'
 export {
   SLOW_QUERIES_CYCLE_DATABASE_KEYS,
@@ -46,6 +59,7 @@ export {
   SLOW_QUERIES_OPEN_TAIL_KEYS,
   SLOW_QUERIES_STATIC_FOOTER,
   SLOW_QUERIES_SHORTCUTS,
+  SLOW_QUERIES_TOGGLE_SOURCE_KEYS,
 } from './slow-queries'
 export { toBindings, toFooter, type HelpBinding, type HelpSection } from './types'
 export {

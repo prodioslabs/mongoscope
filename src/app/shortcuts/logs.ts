@@ -1,3 +1,8 @@
+import {
+  LOG_TIME_RANGE_CHIP,
+  LOG_TIME_RANGE_CLEAR_SHORTCUT,
+  LOG_TIME_RANGE_OPEN_SHORTCUT,
+} from './log-time-range'
 import { type FooterChip, type Shortcut, toFooter } from './types'
 
 export const LOGS_SHORTCUTS: readonly Shortcut[] = [
@@ -55,6 +60,8 @@ export const LOGS_SHORTCUTS: readonly Shortcut[] = [
       { key: 's', cmd: 'logs.toggle-STORAGE' },
     ],
   },
+  LOG_TIME_RANGE_OPEN_SHORTCUT,
+  LOG_TIME_RANGE_CLEAR_SHORTCUT,
   {
     keys: 'l',
     helpLabel:
@@ -64,6 +71,20 @@ export const LOGS_SHORTCUTS: readonly Shortcut[] = [
   },
 ]
 
+const sourceShortcut = LOGS_SHORTCUTS.find((shortcut) =>
+  shortcut.bindings.some((binding) => binding.cmd === 'logs.toggle-source'),
+)!
+
+/** Display key for Static ↔ Live toggle (status chips). */
+export const LOGS_TOGGLE_SOURCE_KEYS = sourceShortcut.keys
+
 export const LOGS_FOOTER: FooterChip[] = [
   ...toFooter([LOGS_SHORTCUTS[0]!, LOGS_SHORTCUTS[1]!, LOGS_SHORTCUTS[2]!, LOGS_SHORTCUTS[3]!]),
+  LOG_TIME_RANGE_CHIP,
+]
+
+export const LOGS_RANGE_ACTIVE_FOOTER: FooterChip[] = [
+  ...toFooter([LOGS_SHORTCUTS[0]!, LOGS_SHORTCUTS[2]!, LOGS_SHORTCUTS[3]!]),
+  LOG_TIME_RANGE_CHIP,
+  ...toFooter([LOG_TIME_RANGE_CLEAR_SHORTCUT]),
 ]

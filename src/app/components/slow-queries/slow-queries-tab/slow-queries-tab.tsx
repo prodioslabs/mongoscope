@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { resolveAppVersion } from '../../../../lib/app-version'
 import { displayText } from '../../../../lib/display-text'
 import { errorMessageText } from '../../../../lib/error-message'
+import { formatActiveRangeLabel } from '../../../../log-time-range'
 import {
   formatLogTailPreset,
   LOG_TAIL_LINE_PRESETS,
@@ -41,15 +42,18 @@ import {
   SLOW_QUERIES_OPEN_TAIL_KEYS,
   SLOW_QUERIES_SHORTCUTS,
   SLOW_QUERIES_STATIC_FOOTER,
+  SLOW_QUERIES_TOGGLE_SOURCE_KEYS,
   toBindings,
 } from '../../../shortcuts'
 import { useLiveConnection } from '../../../stores/live-connection'
-import { useSession } from '../../../stores/session'
+import { resolveLogReadPath, useSession } from '../../../stores/session'
 import { useTheme } from '../../../stores/theme'
 import { type Theme } from '../../../theme'
 import '../../../lib/opentui-text-table'
 import { DbSelector } from '../../db-selector'
 import { useFooterKeybindings, useFooterStatus } from '../../footer-keybindings'
+import { LogTimeRangeDialog } from '../../log-time-range-dialog'
+import { showTimeRangeApplyStatus } from '../../log-time-range-dialog/show-time-range-apply-status'
 import { EnableProfilingDialog } from '../enable-profiling-dialog'
 import { SlowQueriesExportDialog } from '../export-dialog'
 import { LogTailDialog } from '../log-tail-dialog'
@@ -184,8 +188,13 @@ function StaticSlowQueriesPanel() {
   const queryPatterns = useSession((s) => s.queryPatterns)
   const logStore = useSession((s) => s.logStore)
   const logPath = useSession((s) => s.logPath)
+  const elevatedTempPath = useSession((s) => s.elevatedTempPath)
+  const logReadPath = resolveLogReadPath(logPath, elevatedTempPath)
   const logTailLines = useSession((s) => s.logTailLines)
+  const logTimeRange = useSession((s) => s.logTimeRange)
+  const logTimeRangeMeta = useSession((s) => s.logTimeRangeMeta)
   const setLogTailLines = useSession((s) => s.setLogTailLines)
+  const setLogTimeRange = useSession((s) => s.setLogTimeRange)
   const parseProgress = useSession((s) => s.parseProgress)
   const parseError = useSession((s) => s.parseError)
   const consumePendingSlowQueriesNav = useSession((s) => s.consumePendingSlowQueriesNav)
@@ -200,9 +209,11 @@ function StaticSlowQueriesPanel() {
   const [exportDialogOpen, setExportDialogOpen] = useState(false)
   const [exportDocument, setExportDocument] = useState<SlowQueriesExportDocument | null>(null)
   const [logTailDialogOpen, setLogTailDialogOpen] = useState(false)
+  const [timeRangeDialogOpen, setTimeRangeDialogOpen] = useState(false)
   const [transientStatus, setTransientStatus] = useState<string | null>(null)
   const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const logTailDialogOpenRef = useRef(false)
+  const timeRangeDialogOpenRef = useRef(false)
 
   const selectedIndexRef = useRef(0)
   const scrollOffsetRef = useRef(0)
@@ -228,14 +239,20 @@ function StaticSlowQueriesPanel() {
     queryPatterns != null
       ? formatWindowLabel(queryPatterns.windowStartMs, queryPatterns.windowEndMs)
       : 'no log'
+  const rangeLabel =
+    logTimeRange != null
+      ? formatActiveRangeLabel(logTimeRange.fromMs, logTimeRange.toMs, logTimeRange.zone)
+      : null
   const statusLabel =
     transientStatus ??
     (parseProgress != null
       ? `parsing… ${parseProgress}%`
-      : `tail ${formatLogTailPreset(logTailLines)} · ${windowLabel}`)
+      : rangeLabel != null
+        ? `range ${rangeLabel} · ${windowLabel}`
+        : `tail ${formatLogTailPreset(logTailLines)} · ${windowLabel}`)
 
   useFooterKeybindings(
-    exportDialogOpen || logTailDialogOpen ? [] : SLOW_QUERIES_STATIC_FOOTER,
+    exportDialogOpen || logTailDialogOpen || timeRangeDialogOpen ? [] : SLOW_QUERIES_STATIC_FOOTER,
   )
   useFooterStatus(statusLabel)
 
@@ -270,6 +287,13 @@ function StaticSlowQueriesPanel() {
       logTailDialogOpenRef.current = logTailDialogOpen
     },
     [logTailDialogOpen],
+  )
+
+  useEffect(
+    function syncStaticTimeRangeDialogOpenRef() {
+      timeRangeDialogOpenRef.current = timeRangeDialogOpen
+    },
+    [timeRangeDialogOpen],
   )
 
   useEffect(
@@ -435,12 +459,7 @@ function StaticSlowQueriesPanel() {
       return {
         appMode: 'base' satisfies AppKeymapMode,
         enabled: function staticSlowQueriesEnabled() {
-          return (
-            detailPatternId == null &&
-            !exportDialogOpen &&
-            !logTailDialogOpen &&
-            notEditing()
-          )
+          return detailPatternId == null && !exportDialogOpen && !logTailDialogOpen && notEditing()
         },
         commands: [
           {
@@ -495,11 +514,26 @@ function StaticSlowQueriesPanel() {
               if (
                 exportDialogOpenRef.current ||
                 logTailDialogOpenRef.current ||
+                timeRangeDialogOpenRef.current ||
                 detailPatternId != null
               ) {
                 return
               }
               setLogTailDialogOpen(true)
+            },
+          },
+          {
+            name: 'log-time-range.open',
+            run() {
+              if (
+                exportDialogOpenRef.current ||
+                logTailDialogOpenRef.current ||
+                timeRangeDialogOpenRef.current ||
+                detailPatternId != null
+              ) {
+                return
+              }
+              setTimeRangeDialogOpen(true)
             },
           },
           {
@@ -516,6 +550,7 @@ function StaticSlowQueriesPanel() {
               shortcut.bindings.some((b) => b.cmd.startsWith('slow-queries.sort')) ||
               shortcut.bindings.some((b) => b.cmd === 'slow-queries.open-details') ||
               shortcut.bindings.some((b) => b.cmd === 'slow-queries.open-tail') ||
+              shortcut.bindings.some((b) => b.cmd === 'log-time-range.open') ||
               shortcut.bindings.some((b) => b.cmd === 'slow-queries.export-open')
             )
           }),
@@ -533,6 +568,7 @@ function StaticSlowQueriesPanel() {
       parseProgress,
       queryPatterns,
       showTransientStatus,
+      timeRangeDialogOpen,
     ],
   )
 
@@ -554,7 +590,9 @@ function StaticSlowQueriesPanel() {
       <box paddingLeft={1} paddingRight={1} flexShrink={0}>
         <text
           content={displayText(
-            `parsed last ${formatLogTailPreset(logTailLines)} lines · ${windowLabel}`,
+            rangeLabel != null
+              ? `range ${rangeLabel} · ${windowLabel}`
+              : `parsed last ${formatLogTailPreset(logTailLines)} lines · ${windowLabel}`,
           )}
           fg={theme.textMuted}
         />
@@ -585,7 +623,13 @@ function StaticSlowQueriesPanel() {
       {content == null ? (
         <box flexGrow={1} flexShrink={1} paddingLeft={1}>
           <text
-            content={parseProgress != null ? 'parsing log…' : 'no slow queries'}
+            content={
+              parseProgress != null
+                ? 'parsing log…'
+                : logTimeRangeMeta?.emptyMatch
+                  ? 'no lines in this range (see status)'
+                  : 'no slow queries'
+            }
             fg={theme.textMuted}
           />
         </box>
@@ -614,7 +658,7 @@ function StaticSlowQueriesPanel() {
       <LogTailDialog
         open={logTailDialogOpen}
         title="Log sample window"
-        subtitle="Last lines of the log file to parse (static Slow Queries / Logs)"
+        subtitle="Last lines of the log file to parse (static Slow Queries / Logs). Applying clears an active time range."
         currentLines={logTailLines}
         presets={LOG_TAIL_LINE_PRESETS}
         maxLines={MAX_LOG_TAIL_LINES}
@@ -627,6 +671,21 @@ function StaticSlowQueriesPanel() {
         }}
         onCancel={function cancelStaticLogTail() {
           setLogTailDialogOpen(false)
+        }}
+      />
+      <LogTimeRangeDialog
+        open={timeRangeDialogOpen}
+        logPath={logReadPath}
+        currentRange={logTimeRange}
+        isPending={parseProgress != null}
+        onApply={function applyStaticTimeRange(range) {
+          setTimeRangeDialogOpen(false)
+          void setLogTimeRange(range).then(function afterStaticTimeRange() {
+            return showTimeRangeApplyStatus(range, showTransientStatus)
+          })
+        }}
+        onCancel={function cancelStaticTimeRange() {
+          setTimeRangeDialogOpen(false)
         }}
       />
       {exportDocument != null ? (
@@ -1113,6 +1172,14 @@ function LiveSlowQueriesDashboard({ snapshot, isPending }: LiveSlowQueriesDashbo
                 return
               }
               setSampleLimitDialogOpen(true)
+            },
+          },
+          {
+            name: 'log-time-range.open',
+            run() {
+              showTransientStatus(
+                `time range applies to static logs — press ${SLOW_QUERIES_TOGGLE_SOURCE_KEYS} for Static`,
+              )
             },
           },
           {

@@ -1,3 +1,4 @@
+import { LOG_TIME_RANGE_CHIP, LOG_TIME_RANGE_OPEN_SHORTCUT } from './log-time-range'
 import { type FooterChip, type Shortcut, toFooter } from './types'
 
 export const SLOW_QUERIES_SHORTCUTS: readonly Shortcut[] = [
@@ -44,17 +45,17 @@ export const SLOW_QUERIES_SHORTCUTS: readonly Shortcut[] = [
   },
   {
     keys: 'g',
-    helpLabel:
-      'Sort by regression score (static only; low-confidence patterns stay at the bottom)',
+    helpLabel: 'Sort by regression score (static only; low-confidence patterns stay at the bottom)',
     bindings: [{ key: 'g', cmd: 'slow-queries.sort-regression' }],
   },
   {
     keys: 's',
     helpLabel:
-      'Static: log tail size (last N lines). Live: profiler sample window (newest system.profile docs — 10k / 25k / 50k / 100k / 250k / custom)',
+      'Static: log tail size (last N lines; clears an active time range). Live: profiler sample window (newest system.profile docs — 10k / 25k / 50k / 100k / 250k / custom)',
     footerLabel: 'samples',
     bindings: [{ key: 's', cmd: 'slow-queries.open-tail' }],
   },
+  LOG_TIME_RANGE_OPEN_SHORTCUT,
   {
     keys: 'l',
     helpLabel: 'Toggle Static log file / Live system.profile (when a connection is selected)',
@@ -106,6 +107,8 @@ export const SLOW_QUERIES_OPEN_TAIL_KEYS = openTailShortcut.keys
 /** Display key for live db cycle (status chips, footers). */
 export const SLOW_QUERIES_CYCLE_DATABASE_KEYS =
   cycleDatabaseShortcut.footerKeys ?? cycleDatabaseShortcut.keys
+/** Display key for Static ↔ Live toggle (status chips). */
+export const SLOW_QUERIES_TOGGLE_SOURCE_KEYS = sourceShortcut.keys
 
 const sortCountAvgPlanChip: FooterChip = {
   keys: 'c/a/p/g',
@@ -128,6 +131,7 @@ const tailSizeChip: FooterChip = { keys: SLOW_QUERIES_OPEN_TAIL_KEYS, label: 'ta
 export const SLOW_QUERIES_STATIC_FOOTER: FooterChip[] = [
   ...toFooter([SLOW_QUERIES_SHORTCUTS[0]!]),
   sortCountAvgPlanChip,
+  LOG_TIME_RANGE_CHIP,
   tailSizeChip,
   exportChip,
 ]

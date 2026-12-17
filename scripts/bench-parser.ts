@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, statSync, unlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { LogStore, parseLogFile } from '../src/parser'
+import { LogStore, parseLogFile, parseLogFileTail } from '../src/parser'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const FIXTURE = join(root, 'mongod_latest_tail_100k.log')
@@ -267,6 +267,34 @@ function printComparison(scanner: BenchResult, naive: BenchResult): void {
   )
 }
 
+async function benchTail(path: string, label: string, maxLines: number): Promise<BenchResult> {
+  gc()
+  await Bun.sleep(50)
+  gc()
+  const before = mem()
+  const t0 = performance.now()
+  const store = await parseLogFileTail(path, { maxLines })
+  const ms = performance.now() - t0
+  const keep = store
+  gc()
+  await Bun.sleep(50)
+  gc()
+  const after = mem()
+  const bytes = keep.byteLength || (existsSync(path) ? statSync(path).size : 0)
+  const estimate = keep.memoryEstimate()
+  return {
+    label,
+    bytes,
+    lines: keep.rowCount,
+    ms,
+    mbPerSec: bytes / (1024 * 1024) / (ms / 1000),
+    linesPerSec: keep.rowCount / (ms / 1000),
+    rssDeltaMb: (after.rss - before.rss) / (1024 * 1024),
+    heapDeltaMb: (after.heapUsed - before.heapUsed) / (1024 * 1024),
+    storeEstimateMb: estimate.totalBytes / (1024 * 1024),
+  }
+}
+
 async function runFixture(): Promise<void> {
   if (!existsSync(FIXTURE)) {
     console.log(`\n[skip] fixture not found: ${FIXTURE}`)
@@ -281,6 +309,9 @@ async function runFixture(): Promise<void> {
   const naive = await benchNaive(FIXTURE, 'naive JSON.parse (fixture 100k)')
   printResult(naive)
   printComparison(scanner, naive)
+
+  const tail = await benchTail(FIXTURE, 'parseLogFileTail 100k (no-range path)', 100_000)
+  printResult(tail)
 }
 
 async function runSynthetic(): Promise<void> {

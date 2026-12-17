@@ -15,11 +15,11 @@ import {
 } from './terminal'
 
 const footerKeys = [
-  'c count · a avg · p plan · g regr · enter details · s samples · x export · l live',
+  'c count · a avg · p plan · g regr · enter details · b time range · s samples · x export · l live',
   'x kill op · e explain · c connections',
   'c connections · auto-refresh 5s',
   '←/→ database · [/] collection · s size · o ops',
-  'space follow · / search · f filter · c w r n s pills',
+  'space follow · / search · f filter · c w r n s pills · b time range',
 ] as const
 
 /** Hero preview of the five dashboard tabs; tab and theme are shared with the keyboard section. */

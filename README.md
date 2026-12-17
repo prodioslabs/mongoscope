@@ -58,17 +58,18 @@ For live tabs, press `2` (Live Ops) and fill in the inline add form, use `Ctrl+K
 
 If a listed log directory is root-owned (common for Linux `/var/log/mongodb`), Welcome offers **retry with sudo** (`r`): a short-lived `sudo ls` / `sudo tail`, while the app itself never runs as root. See [Permissions and elevated access](https://mongoscope.prodioslabs.in/docs/getting-started#permissions-and-elevated-access).
 
-| Key                       | Action                                           |
-| ------------------------- | ------------------------------------------------ |
-| `1`–`5` / Tab / Shift+Tab | Switch tabs                                      |
-| `c`                       | Connections (Live Ops / Replication / Indexes)   |
-| `l`                       | Toggle Static ↔ Live (Slow Queries / Logs)       |
-| `x`                       | Export Slow Queries patterns (JSON/CSV/Markdown) |
-| `s`                       | Slow Queries: log tail size / live sample window |
-| `?`                       | Help                                             |
-| `Ctrl+K`                  | Command palette                                  |
-| `m` / `t`                 | Light-dark / cycle theme                         |
-| `q`                       | Quit                                             |
+| Key                       | Action                                                                     |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `1`–`5` / Tab / Shift+Tab | Switch tabs                                                                |
+| `c`                       | Connections (Live Ops / Replication / Indexes)                             |
+| `l`                       | Toggle Static ↔ Live (Slow Queries / Logs)                                 |
+| `b`                       | Static time range — absolute / now- / end- / presets (Slow Queries / Logs) |
+| `x`                       | Export Slow Queries patterns (JSON/CSV/Markdown)                           |
+| `s`                       | Slow Queries: log tail size / live sample window                           |
+| `?`                       | Help                                                                       |
+| `Ctrl+K`                  | Command palette                                                            |
+| `m` / `t`                 | Light-dark / cycle theme                                                   |
+| `q`                       | Quit                                                                       |
 
 Full reference: [Keyboard shortcuts](https://mongoscope.prodioslabs.in/docs/shortcuts).
 

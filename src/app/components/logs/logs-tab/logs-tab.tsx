@@ -11,10 +11,12 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   filterTailLines,
   LOG_CATEGORY_COMPONENTS,
+  tailLinesFromLogStore,
   type LogCategoryComponent,
   type TailLogLine,
 } from '../../../../log-tail'
 import { displayText } from '../../../../lib/display-text'
+import { formatActiveRangeLabel } from '../../../../log-time-range'
 import { truncateText } from '../../../../lib/truncate-text'
 import { type AppKeymapMode } from '../../../lib/keymap-mode'
 import {
@@ -24,15 +26,23 @@ import {
   tableCell,
 } from '../../../lib/text-table-content'
 import { whenNotEditing } from '../../../lib/when-not-editing'
-import { LOGS_FOOTER, LOGS_SHORTCUTS, toBindings } from '../../../shortcuts'
+import {
+  LOGS_FOOTER,
+  LOGS_RANGE_ACTIVE_FOOTER,
+  LOGS_SHORTCUTS,
+  LOGS_TOGGLE_SOURCE_KEYS,
+  toBindings,
+} from '../../../shortcuts'
 import { useLiveConnection } from '../../../stores/live-connection'
 import { useLogTailStore } from '../../../stores/log-tail'
-import { useSession } from '../../../stores/session'
+import { resolveLogReadPath, useSession } from '../../../stores/session'
 import { useTheme } from '../../../stores/theme'
 import { type Theme } from '../../../theme'
 import { DataTextTable } from '../../data-text-table'
 import { DbSelector } from '../../db-selector'
 import { useFooterKeybindings, useFooterStatus } from '../../footer-keybindings'
+import { LogTimeRangeDialog } from '../../log-time-range-dialog'
+import { showTimeRangeApplyStatus } from '../../log-time-range-dialog/show-time-range-apply-status'
 
 /** Rows reserved for chrome when sizing the table (static file source). */
 const LOGS_CHROME_ROWS_STATIC = 14
@@ -44,6 +54,13 @@ const GET_LOG_FIDELITY_NOTE = 'getLog RAM buffer (~1024 events) — not a durabl
 export function LogsTab() {
   const theme = useTheme((s) => s.theme)
   const logPath = useSession((s) => s.logPath)
+  const elevatedTempPath = useSession((s) => s.elevatedTempPath)
+  const logReadPath = resolveLogReadPath(logPath, elevatedTempPath)
+  const logStore = useSession((s) => s.logStore)
+  const logTimeRange = useSession((s) => s.logTimeRange)
+  const logTimeRangeMeta = useSession((s) => s.logTimeRangeMeta)
+  const setLogTimeRange = useSession((s) => s.setLogTimeRange)
+  const parseProgress = useSession((s) => s.parseProgress)
   const activeConnectionId = useSession((s) => s.activeConnectionId)
   const logsSource = useSession((s) => s.logsSource)
   const setLogsSource = useSession((s) => s.setLogsSource)
@@ -58,8 +75,42 @@ export function LogsTab() {
   const deactivate = useLogTailStore((s) => s.deactivate)
   const teardown = useLogTailStore((s) => s.teardown)
 
+  const [timeRangeDialogOpen, setTimeRangeDialogOpen] = useState(false)
+  const [transientStatus, setTransientStatus] = useState<string | null>(null)
+  const statusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
   const useLive = logsSource === 'live' && activeConnectionId != null && liveStatus === 'connected'
   const showSourceToggle = activeConnectionId != null
+  const rangeActive = logsSource === 'static' && logTimeRange != null
+
+  const rangedLines = useMemo(
+    function computeRangedLines() {
+      if (!rangeActive || logStore == null) {
+        return null
+      }
+      return tailLinesFromLogStore(logStore)
+    },
+    [logStore, rangeActive],
+  )
+
+  useEffect(function cleanupLogsStatusTimer() {
+    return function disposeLogsStatusTimer() {
+      if (statusTimerRef.current != null) {
+        clearTimeout(statusTimerRef.current)
+      }
+    }
+  }, [])
+
+  function showTransientStatus(message: string) {
+    setTransientStatus(message)
+    if (statusTimerRef.current != null) {
+      clearTimeout(statusTimerRef.current)
+    }
+    statusTimerRef.current = setTimeout(function clearLogsTransientStatus() {
+      setTransientStatus(null)
+      statusTimerRef.current = null
+    }, 4000)
+  }
 
   useBindings(
     function createLogsSourceLayer() {
@@ -85,6 +136,53 @@ export function LogsTab() {
     [logsSource, setLogsSource, showSourceToggle],
   )
 
+  useBindings(
+    function createLogsTimeRangeLayer() {
+      return {
+        appMode: 'base' satisfies AppKeymapMode,
+        enabled: function logsTimeRangeEnabled() {
+          return !timeRangeDialogOpen && logPath != null
+        },
+        priority: 6,
+        commands: [
+          {
+            name: 'log-time-range.open',
+            run() {
+              if (logsSource === 'live') {
+                showTransientStatus(
+                  `time range applies to static logs — press ${LOGS_TOGGLE_SOURCE_KEYS} for Static`,
+                )
+                return
+              }
+              setTimeRangeDialogOpen(true)
+            },
+          },
+          {
+            name: 'log-time-range.clear',
+            run() {
+              if (logsSource === 'live' || logTimeRange == null) {
+                return
+              }
+              void setLogTimeRange(null).then(function afterClearLogsRange() {
+                showTransientStatus('time range cleared')
+              })
+            },
+          },
+        ],
+        bindings: toBindings(
+          LOGS_SHORTCUTS.filter((shortcut) =>
+            shortcut.bindings.some(
+              (binding) =>
+                binding.cmd === 'log-time-range.open' ||
+                (rangeActive && binding.cmd === 'log-time-range.clear'),
+            ),
+          ),
+        ),
+      }
+    },
+    [logPath, logTimeRange, logsSource, rangeActive, setLogTimeRange, timeRangeDialogOpen],
+  )
+
   useEffect(
     function syncLogIngestLifecycle() {
       if (logsSource === 'live') {
@@ -102,6 +200,12 @@ export function LogsTab() {
         }
 
         deactivate()
+        return
+      }
+
+      // Static + time range: use session LogStore, not the following ring.
+      if (logTimeRange != null) {
+        teardown()
         return
       }
 
@@ -123,6 +227,7 @@ export function LogsTab() {
       generation,
       liveStatus,
       logPath,
+      logTimeRange,
       logsSource,
       teardown,
       useLive,
@@ -134,7 +239,15 @@ export function LogsTab() {
     body = (
       <box flexGrow={1} flexShrink={1} flexDirection="column">
         <DbSelector />
-        <LogsView mode="live" title="server log (getLog)" />
+        <LogsView
+          mode="live"
+          title="server log (getLog)"
+          overrideLines={null}
+          rangeLabel={null}
+          emptyRangeMessage={null}
+          transientStatus={transientStatus}
+          timeRangeDialogOpen={timeRangeDialogOpen}
+        />
       </box>
     )
   } else if (logsSource === 'live' && activeConnectionId != null) {
@@ -163,7 +276,23 @@ export function LogsTab() {
   } else if (logPath == null) {
     body = <LogsEmptyState />
   } else {
-    body = <LogsView mode="static" title={basename(logPath)} />
+    body = (
+      <LogsView
+        mode="static"
+        title={basename(logPath)}
+        overrideLines={rangedLines}
+        rangeLabel={
+          logTimeRange != null
+            ? formatActiveRangeLabel(logTimeRange.fromMs, logTimeRange.toMs, logTimeRange.zone)
+            : null
+        }
+        emptyRangeMessage={
+          logTimeRangeMeta?.emptyMatch ? 'No lines in this range (see status).' : null
+        }
+        transientStatus={transientStatus}
+        timeRangeDialogOpen={timeRangeDialogOpen}
+      />
+    )
   }
 
   return (
@@ -182,6 +311,21 @@ export function LogsTab() {
         </box>
       ) : null}
       {body}
+      <LogTimeRangeDialog
+        open={timeRangeDialogOpen}
+        logPath={logReadPath}
+        currentRange={logTimeRange}
+        isPending={parseProgress != null}
+        onApply={function applyLogsTimeRange(range) {
+          setTimeRangeDialogOpen(false)
+          void setLogTimeRange(range).then(function afterLogsTimeRange() {
+            return showTimeRangeApplyStatus(range, showTransientStatus)
+          })
+        }}
+        onCancel={function cancelLogsTimeRange() {
+          setTimeRangeDialogOpen(false)
+        }}
+      />
     </box>
   )
 }
@@ -198,18 +342,34 @@ function LogsEmptyState() {
 type LogsViewProps = {
   mode: 'static' | 'live'
   title: string
+  /** When set (static time range), render these instead of the following ring. */
+  overrideLines: TailLogLine[] | null
+  rangeLabel: string | null
+  emptyRangeMessage: string | null
+  transientStatus: string | null
+  timeRangeDialogOpen: boolean
 }
 
-function LogsView({ mode, title }: LogsViewProps) {
+function LogsView({
+  mode,
+  title,
+  overrideLines,
+  rangeLabel,
+  emptyRangeMessage,
+  transientStatus,
+  timeRangeDialogOpen,
+}: LogsViewProps) {
   const renderer = useRenderer()
   const theme = useTheme((s) => s.theme)
   const { height: terminalHeight } = useTerminalDimensions()
   const notEditing = whenNotEditing(renderer)
 
-  const lines = useLogTailStore((s) => s.lines)
+  const ringLines = useLogTailStore((s) => s.lines)
+  const lines = overrideLines ?? ringLines
   const stats = useLogTailStore((s) => s.stats)
   const error = useLogTailStore((s) => s.error)
   const following = useLogTailStore((s) => s.following)
+  const rangeLocked = overrideLines != null
   const enabledCategories = useLogTailStore((s) => s.enabledCategories)
   const customFilter = useLogTailStore((s) => s.customFilter)
   const customFilterText = useLogTailStore((s) => s.customFilterText)
@@ -273,12 +433,15 @@ function LogsView({ mode, title }: LogsViewProps) {
 
   useEffect(
     function pinSelectionWhenFollowing() {
+      if (rangeLocked) {
+        return
+      }
       if (following) {
         setSelectedIndex(0)
         setScrollOffset(0)
       }
     },
-    [following, displayLines.length],
+    [following, displayLines.length, rangeLocked],
   )
 
   useEffect(
@@ -318,16 +481,22 @@ function LogsView({ mode, title }: LogsViewProps) {
   )
 
   const statusLabel =
-    mode === 'live'
-      ? following
-        ? `polling getLog · ${stats.bufferedCount} lines buffered`
-        : `paused · ${stats.bufferedCount} lines buffered`
-      : following
-        ? `tailing · ${stats.bufferedCount} lines buffered`
-        : `paused · ${stats.bufferedCount} lines buffered`
+    transientStatus != null
+      ? transientStatus
+      : rangeLabel != null
+        ? `range ${rangeLabel} · ${lines.length} lines`
+        : mode === 'live'
+          ? following
+            ? `polling getLog · ${stats.bufferedCount} lines buffered`
+            : `paused · ${stats.bufferedCount} lines buffered`
+          : following
+            ? `tailing · ${stats.bufferedCount} lines buffered`
+            : `paused · ${stats.bufferedCount} lines buffered`
 
   useFooterStatus(error != null ? error : statusLabel)
-  useFooterKeybindings(LOGS_FOOTER)
+  useFooterKeybindings(
+    timeRangeDialogOpen ? [] : rangeLocked ? LOGS_RANGE_ACTIVE_FOOTER : LOGS_FOOTER,
+  )
 
   useBindings(
     function createLogsLayer() {
@@ -336,7 +505,7 @@ function LogsView({ mode, title }: LogsViewProps) {
         if (length === 0) {
           return
         }
-        if (followingRef.current) {
+        if (!rangeLocked && followingRef.current) {
           setFollowingRef.current(false)
         }
 
@@ -359,7 +528,7 @@ function LogsView({ mode, title }: LogsViewProps) {
       return {
         appMode: 'base' satisfies AppKeymapMode,
         enabled: function logsBindingsEnabled() {
-          return notEditing()
+          return notEditing() && !timeRangeDialogOpen
         },
         commands: [
           {
@@ -377,6 +546,9 @@ function LogsView({ mode, title }: LogsViewProps) {
           {
             name: 'logs.toggle-follow',
             run() {
+              if (rangeLocked) {
+                return
+              }
               const next = !followingRef.current
               setFollowingRef.current(next)
               if (next) {
@@ -428,10 +600,20 @@ function LogsView({ mode, title }: LogsViewProps) {
             },
           },
         ],
-        bindings: toBindings(LOGS_SHORTCUTS),
+        bindings: toBindings(
+          LOGS_SHORTCUTS.filter((shortcut) => {
+            if (rangeLocked && shortcut.bindings.some((b) => b.cmd === 'logs.toggle-follow')) {
+              return false
+            }
+            // Time-range open/clear are handled on LogsTab.
+            return !shortcut.bindings.some(
+              (b) => b.cmd === 'log-time-range.open' || b.cmd === 'log-time-range.clear',
+            )
+          }),
+        ),
       }
     },
-    [notEditing],
+    [notEditing, rangeLocked, timeRangeDialogOpen],
   )
 
   const visible = displayLines.slice(scrollOffset, scrollOffset + capacity)
@@ -450,9 +632,12 @@ function LogsView({ mode, title }: LogsViewProps) {
       <box flexDirection="column" flexShrink={0} gap={0}>
         <box flexDirection="row" justifyContent="space-between">
           <text content={displayText(title)} fg={theme.text} attributes={TextAttributes.BOLD} />
-          <text content={statusLabel} fg={theme.textMuted} />
+          <text content={displayText(statusLabel)} fg={theme.textMuted} />
         </box>
         {mode === 'live' ? <text content={GET_LOG_FIDELITY_NOTE} fg={theme.warning} /> : null}
+        {rangeLabel != null ? (
+          <text content={displayText(`range ${rangeLabel} · does not slide`)} fg={theme.primary} />
+        ) : null}
       </box>
 
       <box
@@ -534,7 +719,10 @@ function LogsView({ mode, title }: LogsViewProps) {
 
       {content == null ? (
         <box flexGrow={1} flexShrink={1}>
-          <text content="no matching log lines" fg={theme.textMuted} />
+          <text
+            content={displayText(emptyRangeMessage ?? 'no matching log lines')}
+            fg={theme.textMuted}
+          />
         </box>
       ) : (
         <DataTextTable content={content} theme={theme} />

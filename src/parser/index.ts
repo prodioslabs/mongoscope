@@ -27,6 +27,11 @@ import {
   type ParseLogFileTailOptions,
 } from './parse-tail'
 import {
+  parseLogFileTimeRange,
+  type ParseLogFileTimeRangeOptions,
+  type ParseLogFileTimeRangeResult,
+} from './parse-time-range'
+import {
   getEntry,
   LogStore,
   encodeSeverity,
@@ -47,6 +52,8 @@ export type {
   ParseLogFileOptions,
   ParseProgress,
   ParseLogFileTailOptions,
+  ParseLogFileTimeRangeOptions,
+  ParseLogFileTimeRangeResult,
   LogTailLinePreset,
   LogEntry,
   LogEntryDetail,
@@ -58,6 +65,7 @@ export type {
 export {
   parseLogFile,
   parseLogFileTail,
+  parseLogFileTimeRange,
   DEFAULT_LOG_TAIL_LINES,
   LOG_TAIL_LINE_PRESETS,
   MAX_LOG_TAIL_LINES,
