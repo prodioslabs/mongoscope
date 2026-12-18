@@ -1,3 +1,4 @@
+import type { HostMetricsView } from '../host-metrics'
 import type { PanelError } from '../lib/panel-error'
 
 export type LiveOpsPanelError = PanelError
@@ -54,10 +55,13 @@ export type LiveOpsSnapshot = {
   collectionTop: CollectionTopRow[]
   /** True until the second successful top sample establishes a delta baseline. */
   collectionTopBaselinePending: boolean
+  /** Host/process metrics; null until the query layer applies the delta baseline. */
+  hostMetrics: HostMetricsView | null
   errors: {
     currentOp: LiveOpsPanelError | null
     serverStatus: LiveOpsPanelError | null
     top: LiveOpsPanelError | null
+    hostMetrics: LiveOpsPanelError | null
   }
 }
 
