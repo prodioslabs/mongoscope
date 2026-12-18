@@ -28,10 +28,12 @@ export function LiveOpsDashboard({ snapshot, isPending }: LiveOpsDashboardProps)
   const queuedOps = snapshot?.queuedOps ?? null
   const collectionTop = snapshot?.collectionTop ?? []
   const collectionTopBaselinePending = snapshot?.collectionTopBaselinePending ?? true
+  const hostMetrics = snapshot?.hostMetrics ?? null
   const errors = snapshot?.errors ?? {
     currentOp: null,
     serverStatus: null,
     top: null,
+    hostMetrics: null,
   }
 
   const table = (
@@ -49,8 +51,10 @@ export function LiveOpsDashboard({ snapshot, isPending }: LiveOpsDashboardProps)
       connections={connections}
       queuedOps={queuedOps}
       lockWaits={lockWaits}
+      hostMetrics={hostMetrics}
       serverStatusError={errors.serverStatus}
       currentOpError={errors.currentOp}
+      hostMetricsError={errors.hostMetrics}
     />
   )
 

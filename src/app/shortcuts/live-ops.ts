@@ -27,7 +27,14 @@ export const LIVE_OPS_SHORTCUTS: readonly Shortcut[] = [
   },
   {
     keys: '1s',
-    helpLabel: 'currentOp + collection top + sidebar auto-refresh while this tab is open',
+    helpLabel:
+      'currentOp + collection top + sidebar (connections, host CPU/mem, mongod CPU/RSS) auto-refresh while this tab is open',
+    bindings: [],
+  },
+  {
+    keys: 'host',
+    helpLabel:
+      'Host card: Linux FTDC via getDiagnosticData + serverStatus; needs clusterMonitor-class privileges; figures are from the database server',
     bindings: [],
   },
 ]
