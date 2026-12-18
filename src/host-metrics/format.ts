@@ -1,6 +1,5 @@
 import { formatBytes } from '../lib/format-bytes'
 
-/** Format a CPU percent for the host card; null → unavailable. */
 export function formatCpuPercent(value: number | null | undefined): string {
   if (value == null || !Number.isFinite(value)) {
     return 'unavailable'
@@ -12,7 +11,6 @@ export function formatCpuPercent(value: number | null | undefined): string {
   return `${Math.round(clamped)}%`
 }
 
-/** Format memory bytes; null → unavailable. */
 export function formatHostMemory(bytes: number | null | undefined): string {
   if (bytes == null || !Number.isFinite(bytes)) {
     return 'unavailable'

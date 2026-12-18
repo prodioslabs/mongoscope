@@ -42,15 +42,6 @@ export function buildHostMetrics(
   }
 }
 
-export function emptyHostMetricSample(): HostMetricSample {
-  return {
-    hostCpu: null,
-    hostMemory: null,
-    processCpu: null,
-    processMem: null,
-  }
-}
-
 export function mergeHostMetricSample(
   system: { hostCpu: HostCpuCounters | null; hostMemory: HostMemorySnapshot | null },
   process: { processCpu: ProcessCpuCounters | null; processMem: ProcessMemSnapshot | null },
@@ -117,9 +108,7 @@ function processCpuPercentFromDelta(
   }
 
   const cpuDeltaUs =
-    current.userTimeUs -
-    previous.userTimeUs +
-    (current.systemTimeUs - previous.systemTimeUs)
+    current.userTimeUs - previous.userTimeUs + (current.systemTimeUs - previous.systemTimeUs)
   const wallDeltaMs = current.uptimeMillis - previous.uptimeMillis
   if (wallDeltaMs <= 0) {
     return null

@@ -58,9 +58,12 @@ export async function fetchLiveOpsSnapshot(
 
   let connections: LiveOpsSnapshot['connections'] = null
   let queuedOps: LiveOpsSnapshot['queuedOps'] = null
-  let processMetrics = {
-    processCpu: null as HostMetricSample['processCpu'],
-    processMem: null as HostMetricSample['processMem'],
+  let processMetrics: {
+    processCpu: HostMetricSample['processCpu']
+    processMem: HostMetricSample['processMem']
+  } = {
+    processCpu: null,
+    processMem: null,
   }
   if (serverStatusResult.status === 'fulfilled') {
     const parsed = parseServerStatus(serverStatusResult.value)
@@ -78,9 +81,12 @@ export async function fetchLiveOpsSnapshot(
     errors.top = toTopPanelError(topResult.reason)
   }
 
-  let systemMetrics = {
-    hostCpu: null as HostMetricSample['hostCpu'],
-    hostMemory: null as HostMetricSample['hostMemory'],
+  let systemMetrics: {
+    hostCpu: HostMetricSample['hostCpu']
+    hostMemory: HostMetricSample['hostMemory']
+  } = {
+    hostCpu: null,
+    hostMemory: null,
   }
   if (diagnosticResult.status === 'fulfilled') {
     systemMetrics = parseSystemMetricsFromDiagnosticData(diagnosticResult.value)
