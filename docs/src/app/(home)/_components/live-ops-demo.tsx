@@ -113,7 +113,7 @@ export function LiveOpsDemo() {
       title="Live Ops"
       badge="Live"
       docsHref={`${docsRoute}/live-ops`}
-      description="currentOp, polled every second. Long-running and COLLSCAN ops stand out, and you can kill one without leaving the keyboard."
+      description="currentOp, host CPU/mem, and mongod RSS — polled every second. Long-running and COLLSCAN ops stand out; kill without leaving the keyboard."
       keys={{
         x: askToKill,
         y: () => answerKill(true),

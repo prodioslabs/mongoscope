@@ -41,7 +41,7 @@ Press `Enter` on a pattern for the query detail, `5` for Logs, `q` to quit.
 | Area         | What it surfaces                                                                                                 |
 | ------------ | ---------------------------------------------------------------------------------------------------------------- |
 | Slow Queries | Aggregated patterns from logs or live `system.profile`; History compare on static logs; export JSON/CSV/Markdown |
-| Live Ops     | `currentOp`, COLLSCAN highlights, kill-op, collection `top`                                                      |
+| Live Ops     | `currentOp`, COLLSCAN highlights, kill-op, collection `top`, host CPU/mem + mongod CPU/RSS (FTDC)               |
 | Replication  | Topology, oplog window, lag sparkline, heartbeats, elections                                                     |
 | Indexes      | Inventory, build %, `$indexStats`, jump from a slow query                                                        |
 | Logs         | File tail or rolling `getLog` buffer from a live connection                                                      |
