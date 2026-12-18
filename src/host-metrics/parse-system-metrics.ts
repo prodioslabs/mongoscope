@@ -1,5 +1,5 @@
 import { asRecord, isRecord } from '../lib/is-record'
-import { optionalNumber } from '../lib/optional-number'
+import { requiredNonNegative } from './required-non-negative'
 import type { HostCpuCounters, HostMemorySnapshot } from './types'
 
 export type ParsedSystemMetrics = {
@@ -80,12 +80,4 @@ function parseHostMemory(memory: unknown): HostMemorySnapshot | null {
     return null
   }
   return { memTotalKb, memAvailableKb }
-}
-
-function requiredNonNegative(value: unknown): number | null {
-  const n = optionalNumber(value)
-  if (n == null || n < 0) {
-    return null
-  }
-  return n
 }

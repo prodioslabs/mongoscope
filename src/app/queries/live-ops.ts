@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { buildHostMetrics, type HostMetricSample } from '../../host-metrics'
+import type { HostMetricSample } from '../../host-metrics'
 import {
   buildCollectionTopRows,
   fetchLiveOpsSnapshot,
@@ -9,6 +9,7 @@ import {
 import { liveConnectionManager } from '../../live-connection'
 import { useLiveConnection } from '../stores/live-connection'
 import { useSession } from '../stores/session'
+import { advanceHostMetricsBaseline, retainOnlyGeneration } from './live-ops-host-baseline'
 
 const liveOpsKeys = {
   all: ['live-ops'] as const,
@@ -81,25 +82,15 @@ export function useLiveOpsSnapshot(enabled: boolean) {
         collectionTop = topResult.rows
         collectionTopBaselinePending = topResult.isBaseline
         previousTopByGeneration.set(generationAtStart, topResult.sample)
-        for (const key of previousTopByGeneration.keys()) {
-          if (key !== generationAtStart) {
-            previousTopByGeneration.delete(key)
-          }
-        }
+        retainOnlyGeneration(previousTopByGeneration, generationAtStart)
       }
 
-      let hostMetrics = snapshot.hostMetrics
-      if (hostMetricSample != null) {
-        const previousHost = previousHostSampleByGeneration.get(generationAtStart) ?? null
-        const hostResult = buildHostMetrics(previousHost, hostMetricSample)
-        hostMetrics = hostResult.view
-        previousHostSampleByGeneration.set(generationAtStart, hostResult.sample)
-        for (const key of previousHostSampleByGeneration.keys()) {
-          if (key !== generationAtStart) {
-            previousHostSampleByGeneration.delete(key)
-          }
-        }
-      }
+      const hostMetrics =
+        advanceHostMetricsBaseline(
+          previousHostSampleByGeneration,
+          generationAtStart,
+          hostMetricSample,
+        ) ?? snapshot.hostMetrics
 
       return {
         ...snapshot,

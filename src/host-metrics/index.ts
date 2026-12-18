@@ -7,7 +7,6 @@ export type {
   HostCpuCounters,
   HostMemorySnapshot,
   HostMetricSample,
-  HostMetricsPanelError,
   HostMetricsView,
   ProcessCpuCounters,
   ProcessMemSnapshot,

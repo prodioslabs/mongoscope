@@ -103,17 +103,22 @@ function HostMetricsCard({ hostMetrics, error }: HostMetricsCardProps) {
     return <text content={displayText('unavailable')} fg={theme.textMuted} />
   }
 
-  if (hostMetrics.baselinePending) {
-    return <text content={displayText('waiting for first sample…')} fg={theme.textMuted} />
-  }
-
   return (
     <>
-      <StatLine label="cpu" value={formatCpuPercent(hostMetrics.hostCpuPercent)} />
-      <StatLine label="mem used" value={formatHostMemory(hostMetrics.hostMemoryUsedBytes)} />
-      <StatLine label="mem avail" value={formatHostMemory(hostMetrics.hostMemoryAvailableBytes)} />
-      <StatLine label="mongod cpu" value={formatCpuPercent(hostMetrics.processCpuPercent)} />
-      <StatLine label="mongod rss" value={formatProcessRssMb(hostMetrics.processResidentMb)} />
+      {error != null ? (
+        <text content={displayText(error.message)} fg={theme.error} />
+      ) : null}
+      {hostMetrics.baselinePending ? (
+        <text content={displayText('waiting for first sample…')} fg={theme.textMuted} />
+      ) : (
+        <>
+          <StatLine label="cpu" value={formatCpuPercent(hostMetrics.hostCpuPercent)} />
+          <StatLine label="mem used" value={formatHostMemory(hostMetrics.hostMemoryUsedBytes)} />
+          <StatLine label="mem avail" value={formatHostMemory(hostMetrics.hostMemoryAvailableBytes)} />
+          <StatLine label="mongod cpu" value={formatCpuPercent(hostMetrics.processCpuPercent)} />
+          <StatLine label="mongod rss" value={formatProcessRssMb(hostMetrics.processResidentMb)} />
+        </>
+      )}
     </>
   )
 }

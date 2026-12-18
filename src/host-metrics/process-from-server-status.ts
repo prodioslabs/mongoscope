@@ -1,5 +1,5 @@
 import { asRecord, isRecord } from '../lib/is-record'
-import { optionalNumber } from '../lib/optional-number'
+import { requiredNonNegative } from './required-non-negative'
 import type { ProcessCpuCounters, ProcessMemSnapshot } from './types'
 
 export type ParsedProcessMetrics = {
@@ -44,12 +44,4 @@ function parseProcessMem(result: Record<string, unknown>): ProcessMemSnapshot | 
     return null
   }
   return { residentMb }
-}
-
-function requiredNonNegative(value: unknown): number | null {
-  const n = optionalNumber(value)
-  if (n == null || n < 0) {
-    return null
-  }
-  return n
 }

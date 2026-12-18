@@ -1,7 +1,3 @@
-import type { PanelError } from '../lib/panel-error'
-
-export type HostMetricsPanelError = PanelError
-
 /** Cumulative host CPU counters from systemMetrics.cpu (milliseconds). */
 export type HostCpuCounters = {
   userMs: number

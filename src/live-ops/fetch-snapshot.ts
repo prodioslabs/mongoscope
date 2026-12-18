@@ -192,7 +192,7 @@ function toHostMetricsPanelError(reason: unknown): LiveOpsPanelError {
   if (mapped.kind === 'permission') {
     return {
       kind: 'permission',
-      message: 'insufficient permissions',
+      message: 'insufficient permissions (needs clusterMonitor)',
     }
   }
   if (mapped.kind === 'unavailable') {
