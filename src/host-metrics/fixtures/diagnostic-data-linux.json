@@ -1,0 +1,43 @@
+{
+  "data": {
+    "start": "2026-12-18T06:17:32.000Z",
+    "systemMetrics": {
+      "cpu": {
+        "num_logical_cores": 8,
+        "num_cores_available_to_process": 8,
+        "user_ms": 1535740,
+        "nice_ms": 26070,
+        "system_ms": 274230,
+        "idle_ms": 9829730,
+        "iowait_ms": 3662960,
+        "irq_ms": 80030,
+        "softirq_ms": 34640,
+        "steal_ms": 0,
+        "guest_ms": 0,
+        "guest_nice_ms": 0,
+        "ctxt": 23335362,
+        "btime": 1797572738,
+        "processes": 24726,
+        "procs_running": 2,
+        "procs_blocked": 2
+      },
+      "memory": {
+        "MemTotal_kb": 16146648,
+        "MemFree_kb": 5723116,
+        "MemAvailable_kb": 9846448,
+        "Buffers_kb": 283772,
+        "Cached_kb": 4681252,
+        "SwapCached_kb": 103464,
+        "Active_kb": 4310392,
+        "Inactive_kb": 4839392,
+        "SwapTotal_kb": 12582908,
+        "SwapFree_kb": 11647244,
+        "Dirty_kb": 3388
+      },
+      "disks": {},
+      "mounts": {}
+    },
+    "end": "2026-12-18T06:17:32.005Z"
+  },
+  "ok": 1
+}

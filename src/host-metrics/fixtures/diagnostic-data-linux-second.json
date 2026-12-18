@@ -1,0 +1,27 @@
+{
+  "data": {
+    "start": "2026-12-18T06:17:33.000Z",
+    "systemMetrics": {
+      "cpu": {
+        "num_logical_cores": 8,
+        "num_cores_available_to_process": 8,
+        "user_ms": 1536780,
+        "nice_ms": 26070,
+        "system_ms": 274350,
+        "idle_ms": 9834850,
+        "iowait_ms": 3664750,
+        "irq_ms": 80070,
+        "softirq_ms": 34670,
+        "steal_ms": 0,
+        "guest_ms": 0,
+        "guest_nice_ms": 0
+      },
+      "memory": {
+        "MemTotal_kb": 16146648,
+        "MemAvailable_kb": 9824416
+      }
+    },
+    "end": "2026-12-18T06:17:33.004Z"
+  },
+  "ok": 1
+}
