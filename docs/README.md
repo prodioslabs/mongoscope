@@ -1,6 +1,6 @@
 # MongoScope Docs
 
-**The docs site for MongoScope—browse features, shortcuts, and CLI flags in the browser.**
+Browse MongoScope features, shortcuts, and CLI flags in the browser.
 
 ```bash
 cd docs && bun install && bun run dev
@@ -30,7 +30,7 @@ Agent writing standards for MDX pages live in the root [AGENTS.md](../AGENTS.md)
 | `bun run format`         | Oxfmt write                                  |
 | `bun run types:check`    | Next typegen + `tsc`                         |
 
-## Quick Start
+## Quick start
 
 From the repo root:
 

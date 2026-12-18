@@ -8,14 +8,14 @@ Use connections when Live Ops, Replication, Indexes, or live Slow Queries / Logs
 ## Prerequisites
 
 - MongoScope open on the dashboard — see [Getting started](/docs/getting-started)
-- Network reachability to the MongoDB host you intend to use
+- A reachable MongoDB host
 
 ## Open the connections UI
 
 1. Go to Live Ops, Replication, or Indexes (`2`–`4`), or switch Slow Queries / Logs to Live after a connection exists.
 2. Press `c`, or open Ctrl+K → **Manage connections**.
 
-With no saved profiles, those live tabs show an inline add form. Esc leaves the form fields so Tab / Shift+Tab and `1`–`5` switch tabs; press `a` to focus the form again. There is no separate full-screen connections flow — switching, adding, editing, and deleting happen through **DbSelector** and the connections dialog.
+With no saved profiles, those live tabs show an inline add form. Esc leaves the form fields so Tab / Shift+Tab and `1`–`5` switch tabs; press `a` to focus the form again. Switching, adding, editing, and deleting happen through **DbSelector** and the connections dialog.
 
 `c` is bound only when at least one saved profile exists and the connections dialog is not already open. With only a CLI ephemeral connection, DbSelector can still show `[c]` chrome while the binding stays off until you save a profile.
 
