@@ -3,6 +3,7 @@ import { createDefaultOpenTuiKeymap } from '@opentui/keymap/opentui'
 import { KeymapProvider } from '@opentui/keymap/react'
 import { createRoot } from '@opentui/react'
 import { App, type AppOptions } from './app'
+import { disposeMaterializedLogTempSync } from './stores/session'
 import { QueryProvider } from './components/query-provider'
 import { ThemeProvider } from './components/theme-provider'
 import { loadAppConfig } from './config/app-config'
@@ -34,9 +35,17 @@ async function bootstrapThemeSelection(): Promise<BootstrappedTheme> {
 }
 
 export async function start(options: AppOptions) {
+  process.on('exit', function cleanupMaterializedLogTempOnExit() {
+    disposeMaterializedLogTempSync()
+  })
+
   const { theme: selectedTheme, mode } = await bootstrapThemeSelection()
 
-  const renderer = await createCliRenderer()
+  const renderer = await createCliRenderer({
+    onDestroy: function cleanupMaterializedLogTempOnRendererDestroy() {
+      disposeMaterializedLogTempSync()
+    },
+  })
   const keymap = createDefaultOpenTuiKeymap(renderer)
 
   keymap.registerLayerFields({

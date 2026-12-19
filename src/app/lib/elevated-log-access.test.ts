@@ -1,4 +1,5 @@
-import { access, chmod, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { gzipSync } from 'node:zlib'
+import { access, chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -62,11 +63,11 @@ function mockSpawnFrom(factory: (command: string[]) => ElevatedSpawnResult): Ele
 
 function expectResumeAfterSuspend(
   renderer: ReturnType<typeof createMockRenderer>,
-  options?: { suspended?: boolean },
+  options?: { suspended?: boolean; count?: number },
 ) {
   const suspended = options?.suspended ?? true
   if (suspended) {
-    expect(renderer.suspendCalls).toBe(1)
+    expect(renderer.suspendCalls).toBe(options?.count ?? 1)
   } else {
     expect(renderer.suspendCalls).toBe(0)
   }
@@ -391,20 +392,21 @@ describe('listLogFilesElevated', () => {
 })
 
 describe('materializeLogFileTailElevated', () => {
-  it('builds argv [sudo, --, tail, -c, <bytes>, <abs-path>] and writes a temp file', async () => {
+  it('peeks gzip magic then tails a plain log into a temp file', async () => {
     const dir = await makeTempDir()
     const path = join(dir, 'mongod.log')
     const renderer = createMockRenderer()
-    const captured: string[] = []
+    const captured: string[][] = []
 
     const result = await materializeLogFileTailElevated({
       renderer,
       path,
       maxBytes: 4096,
       spawn: mockSpawnFrom((command) => {
-        captured.splice(0, captured.length, ...command)
+        captured.push([...command])
+        const body = command[2] === 'head' ? '{"' : '{"t":{}}\n'
         return {
-          stdout: new Response('{"t":{}}\n').body,
+          stdout: new Response(body).body,
           exited: Promise.resolve(0),
           kill: () => true,
           signalCode: null,
@@ -412,7 +414,10 @@ describe('materializeLogFileTailElevated', () => {
       }),
     })
 
-    expect(captured).toEqual(['sudo', '--', 'tail', '-c', '4096', path])
+    expect(captured).toEqual([
+      ['sudo', '--', 'head', '-c', '2', path],
+      ['sudo', '--', 'tail', '-c', '4096', path],
+    ])
     expect(result.ok).toBe(true)
     if (!result.ok) {
       return
@@ -420,7 +425,43 @@ describe('materializeLogFileTailElevated', () => {
     expect(isDirectorySessionElevated(dir)).toBe(true)
     await access(result.value)
     await unlinkElevatedTempFile(result.value)
-    expectResumeAfterSuspend(renderer)
+    expectResumeAfterSuspend(renderer, { count: 2 })
+  })
+
+  it('copies a gzip log in full with cat instead of tail', async () => {
+    const dir = await makeTempDir()
+    const path = join(dir, 'mongod.log.1.gz')
+    const renderer = createMockRenderer()
+    const gzipBytes = gzipSync(Buffer.from('{"t":{}}\n'))
+    const captured: string[][] = []
+
+    const result = await materializeLogFileTailElevated({
+      renderer,
+      path,
+      maxBytes: 4096,
+      spawn: mockSpawnFrom((command) => {
+        captured.push([...command])
+        const body = command[2] === 'head' ? gzipBytes.subarray(0, 2) : gzipBytes
+        return {
+          stdout: new Response(body).body,
+          exited: Promise.resolve(0),
+          kill: () => true,
+          signalCode: null,
+        }
+      }),
+    })
+
+    expect(captured).toEqual([
+      ['sudo', '--', 'head', '-c', '2', path],
+      ['sudo', '--', 'cat', path],
+    ])
+    expect(result.ok).toBe(true)
+    if (!result.ok) {
+      return
+    }
+    await expect(readFile(result.value)).resolves.toEqual(gzipBytes)
+    await unlinkElevatedTempFile(result.value)
+    expectResumeAfterSuspend(renderer, { count: 2 })
   })
 
   it('maps denied/cancel/missing/timeout failures and always resumes', async () => {

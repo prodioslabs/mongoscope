@@ -21,8 +21,14 @@ import {
   isFsPermissionDeniedError,
   materializeLogFileTailElevated,
   unlinkElevatedTempFile,
+  unlinkElevatedTempFileSync,
   type SuspendableRenderer,
 } from '../lib/elevated-log-access'
+import {
+  fileLooksLikeGzip,
+  materializeGzipLog,
+  unsupportedCompressionKind,
+} from '../lib/materialize-gzip-log'
 import { useLogTailStore } from './log-tail'
 
 type LogTimeRangeMeta = {
@@ -32,8 +38,8 @@ type LogTimeRangeMeta = {
 }
 
 /**
- * Path that is safe to open for coverage / re-parse. Prefer the elevated sudo
- * temp copy when Welcome loaded a root-owned log; otherwise the original path.
+ * Path that is safe to open for coverage / re-parse. Prefer the materialized
+ * temp copy when Welcome loaded a root-owned or gzip log; otherwise the original path.
  */
 export function resolveLogReadPath(
   logPath: string | null,
@@ -149,7 +155,10 @@ type SessionState = {
   /** Wall-clock ms for the last successful parse; null until then */
   parseDurationMs: number | null
   parseError: string | null
-  /** Temp copy from elevated sudo read; unlinked on next parse / reset. */
+  /**
+   * Temp copy from elevated sudo read or gzip decompress.
+   * Unlinked on next parse, reset, or quit.
+   */
   elevatedTempPath: string | null
   setTab: (tab: AppTab) => void
   navigateToTab: (tab: AppTab, context?: TabNavigationContext) => void
@@ -223,7 +232,9 @@ type RunLogParseOptions = {
   keepPreviousView: boolean
 }
 
-async function runLogParse(options: RunLogParseOptions): Promise<'ok' | 'permission_denied' | 'error'> {
+async function runLogParse(
+  options: RunLogParseOptions,
+): Promise<'ok' | 'permission_denied' | 'error'> {
   const { path, maxLines, timeRange, get, set, elevatedRenderer, keepPreviousView } = options
   const startedAt = performance.now()
 
@@ -276,7 +287,7 @@ async function runLogParse(options: RunLogParseOptions): Promise<'ok' | 'permiss
       readPath = materialized.value
       set({ elevatedTempPath: createdTemp })
     } else if (existingTemp != null) {
-      // Re-parse (e.g. log-tail size / time-range change) from the elevated temp copy.
+      // Re-parse (e.g. log-tail size / time-range change) from the materialized temp copy.
       readPath = existingTemp
     } else {
       try {
@@ -295,6 +306,19 @@ async function runLogParse(options: RunLogParseOptions): Promise<'ok' | 'permiss
         }
         throw error
       }
+    }
+
+    if (await fileLooksLikeGzip(readPath)) {
+      const gunzipTemp = await materializeGzipLog(readPath, MAX_READ_BYTES)
+      if (createdTemp != null) {
+        await unlinkElevatedTempFile(createdTemp)
+      }
+      createdTemp = gunzipTemp
+      readPath = gunzipTemp
+      set({ elevatedTempPath: createdTemp })
+    } else if (existingTemp == null) {
+      // Re-parse reads the already-decompressed temp; do not treat that as a fake .gz.
+      await rejectUnreadableCompressedLog(path, readPath)
     }
 
     const { size } = await stat(readPath)
@@ -601,6 +625,7 @@ export const useSession = create<SessionState>((set, get) => ({
       return 'error'
     }
     useLogTailStore.getState().teardown()
+    await clearElevatedTemp(get, set)
     set({
       slowQueriesSource: 'static',
       logsSource: 'static',
@@ -647,3 +672,30 @@ export const useSession = create<SessionState>((set, get) => ({
     void unlinkElevatedTempFile(previousTemp)
   },
 }))
+
+/** Best-effort temp cleanup for process exit / Ctrl+C. */
+export function disposeMaterializedLogTempSync(): void {
+  const previousTemp = useSession.getState().elevatedTempPath
+  useSession.setState({ elevatedTempPath: null })
+  unlinkElevatedTempFileSync(previousTemp)
+}
+
+async function rejectUnreadableCompressedLog(
+  selectedPath: string,
+  contentsPath: string,
+): Promise<void> {
+  if (selectedPath.toLowerCase().endsWith('.gz')) {
+    const { size } = await stat(contentsPath)
+    if (size === 0) {
+      throw new Error('This gzip log is empty.')
+    }
+    throw new Error('This file is named .gz but is not gzip-compressed.')
+  }
+
+  const unsupported = await unsupportedCompressionKind(contentsPath)
+  if (unsupported != null) {
+    throw new Error(
+      `Unsupported compression (${unsupported}). Decompress the file first, then open the plain log.`,
+    )
+  }
+}

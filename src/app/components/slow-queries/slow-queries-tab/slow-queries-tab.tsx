@@ -623,13 +623,15 @@ function StaticSlowQueriesPanel() {
       {content == null ? (
         <box flexGrow={1} flexShrink={1} paddingLeft={1}>
           <text
-            content={
+            content={displayText(
               parseProgress != null
                 ? 'parsing log…'
                 : logTimeRangeMeta?.emptyMatch
                   ? 'no lines in this range (see status)'
-                  : 'no slow queries'
-            }
+                  : logStore != null
+                    ? `no slow queries (read ${logStore.rowCount} lines)`
+                    : 'no slow queries',
+            )}
             fg={theme.textMuted}
           />
         </box>
