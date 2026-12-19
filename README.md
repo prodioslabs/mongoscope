@@ -56,7 +56,7 @@ Connections land in your OS keychain (`Bun.secrets`) when available, otherwise p
 
 For live tabs, press `2` (Live Ops) and fill in the inline add form, use `Ctrl+K` → Manage connections, or start with `mongoscope --uri mongodb://localhost:27017` for a session-only connect. See [Connections](https://mongoscope.prodioslabs.in/docs/connections).
 
-If a listed log directory is root-owned (common for Linux `/var/log/mongodb`), Welcome offers **retry with sudo** (`r`): a short-lived `sudo ls` / `sudo tail` (gzip uses `sudo cat` so the compressed file is copied in full), while the app itself never runs as root. See [Permissions and elevated access](https://mongoscope.prodioslabs.in/docs/getting-started#permissions-and-elevated-access).
+If a listed log directory is root-owned (common for Linux `/var/log/mongodb`), Welcome offers **retry with sudo** (`r`): short-lived `sudo -- ls` for listing, then `sudo -- head` plus `sudo -- tail` for plain logs or `sudo -- cat` for gzip logs. The app itself never runs as root. See [Permissions and elevated access](https://mongoscope.prodioslabs.in/docs/getting-started#permissions-and-elevated-access).
 
 | Key                       | Action                                                                     |
 | ------------------------- | -------------------------------------------------------------------------- |
