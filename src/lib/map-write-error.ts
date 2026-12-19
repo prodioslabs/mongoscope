@@ -1,8 +1,4 @@
-import {
-  isFileNotFoundError,
-  isFsPermissionDeniedError,
-  isNodeErrnoException,
-} from './node-errno'
+import { isFileNotFoundError, isFsPermissionDeniedError, isNodeErrnoException } from './node-errno'
 
 /** User-facing write failure text — never pass through raw errno strings. */
 export function mapWriteError(error: unknown): string {

@@ -20,9 +20,9 @@ bun start --help
 
 `bun link` exposes `mongoscope` on your `PATH` (same entry as `bun start`). `bun run build` produces a separate standalone binary at `dist/mongoscope`.
 
-| Flag | Description |
-| ---- | ----------- |
-| `-h`, `--help` | Print help and exit |
+| Flag              | Description                                                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `-h`, `--help`    | Print help and exit                                                                                                        |
 | `-v`, `--version` | Print version and exit. Release binaries use the embedded release version; development builds fall back to `package.json`. |
 
 ## Flags
@@ -48,12 +48,12 @@ CLI connection flags activate a session-only live connection (`cli-ephemeral`). 
 
 ## Startup combinations
 
-| Flags | Behavior |
-| ----- | -------- |
-| No flags | Welcome screen |
-| `--log-path PATH` | Parse `PATH` (static Slow Queries / Logs), open dashboard |
-| Connection flags only | Open dashboard; Slow Queries and Logs start in Live mode |
-| `--log-path` + connection flags | Parse the log (static sources) and connect in parallel |
+| Flags                           | Behavior                                                  |
+| ------------------------------- | --------------------------------------------------------- |
+| No flags                        | Welcome screen                                            |
+| `--log-path PATH`               | Parse `PATH` (static Slow Queries / Logs), open dashboard |
+| Connection flags only           | Open dashboard; Slow Queries and Logs start in Live mode  |
+| `--log-path` + connection flags | Parse the log (static sources) and connect in parallel    |
 
 ## Examples
 

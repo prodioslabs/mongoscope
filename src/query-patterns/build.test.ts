@@ -193,10 +193,7 @@ describe('buildQueryPatternStore', () => {
 
     const apps = patterns.patterns[0]!
     expect(apps.history).not.toBeNull()
-    expect(apps.history!.planMix.map((entry) => entry.plan).sort()).toEqual([
-      'COLLSCAN',
-      'IXSCAN',
-    ])
+    expect(apps.history!.planMix.map((entry) => entry.plan).sort()).toEqual(['COLLSCAN', 'IXSCAN'])
   })
 
   it('picks slowest sample row for explain', async () => {

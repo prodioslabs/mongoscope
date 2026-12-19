@@ -17,13 +17,13 @@ It is built with [Bun](https://bun.sh) and [OpenTUI](https://github.com/anomalyc
 
 Dashboard tabs (`1`–`5`, or Tab / Shift+Tab):
 
-| Tab | Job |
-| --- | --- |
+| Tab          | Job                                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------- |
 | Slow Queries | Aggregate patterns from a log file or live `system.profile`; History (early vs late) on static logs |
-| Live Ops | Watch `currentOp`, collection top, host metrics, and kill an operation |
-| Replication | Inspect topology, oplog window, lag, heartbeats, and elections |
-| Indexes | Inventory indexes, builds, and suggested keys from Slow Queries |
-| Logs | Tail a log file or poll the server `getLog` buffer |
+| Live Ops     | Watch `currentOp`, collection top, host metrics, and kill an operation                              |
+| Replication  | Inspect topology, oplog window, lag, heartbeats, and elections                                      |
+| Indexes      | Inventory indexes, builds, and suggested keys from Slow Queries                                     |
+| Logs         | Tail a log file or poll the server `getLog` buffer                                                  |
 
 ## Requirements
 
@@ -53,14 +53,6 @@ Dashboard tabs (`1`–`5`, or Tab / Shift+Tab):
     href="/docs/connections"
     description="Save profiles, Static vs Live, and CLI ephemeral connect"
   />
-  <Card
-    title="CLI flags"
-    href="/docs/cli"
-    description="Startup flags for logs and live connect"
-  />
-  <Card
-    title="Keyboard shortcuts"
-    href="/docs/shortcuts"
-    description="Global and per-tab keys"
-  />
+  <Card title="CLI flags" href="/docs/cli" description="Startup flags for logs and live connect" />
+  <Card title="Keyboard shortcuts" href="/docs/shortcuts" description="Global and per-tab keys" />
 </Cards>

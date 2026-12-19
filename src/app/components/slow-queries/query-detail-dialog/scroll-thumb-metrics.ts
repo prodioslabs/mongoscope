@@ -36,8 +36,7 @@ export function scrollThumbMetrics(
     ? Math.max(0, Math.min(maxScroll, Math.floor(scrollOffset)))
     : 0
   const maxThumbOffset = track - thumbSize
-  const thumbOffset =
-    maxScroll === 0 ? 0 : Math.round((clampedOffset / maxScroll) * maxThumbOffset)
+  const thumbOffset = maxScroll === 0 ? 0 : Math.round((clampedOffset / maxScroll) * maxThumbOffset)
 
   return {
     visible: true,

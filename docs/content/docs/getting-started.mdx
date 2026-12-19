@@ -54,13 +54,13 @@ mongoscope --log-path mongod.log.sample
 
 ## Use the dashboard
 
-| Goal | Action |
-| ---- | ------ |
-| Switch tabs | Press `1`–`5`, or Tab / Shift+Tab |
-| Open help | Press `?` |
-| Open the command palette | Press `Ctrl+K` |
-| Manage live connections | Press `c` where DbSelector is shown, or Ctrl+K → Manage connections |
-| Toggle Static vs Live on Slow Queries / Logs | Press `l` when a connection is selected |
+| Goal                                         | Action                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| Switch tabs                                  | Press `1`–`5`, or Tab / Shift+Tab                                   |
+| Open help                                    | Press `?`                                                           |
+| Open the command palette                     | Press `Ctrl+K`                                                      |
+| Manage live connections                      | Press `c` where DbSelector is shown, or Ctrl+K → Manage connections |
+| Toggle Static vs Live on Slow Queries / Logs | Press `l` when a connection is selected                             |
 
 With no saved profiles, Live Ops, Replication, and Indexes show an inline add form. After you select a connection, Slow Queries and Logs can switch between **Static** (log file) and **Live** (server) with `l`.
 
@@ -68,13 +68,13 @@ Details: [Connections](/docs/connections).
 
 ## Global keys
 
-| Key | Action |
-| --- | ------ |
-| `?` | Help |
-| `Ctrl+K` | Command palette |
-| `m` | Toggle light / dark |
-| `t` | Cycle theme |
-| `q` | Quit |
+| Key      | Action              |
+| -------- | ------------------- |
+| `?`      | Help                |
+| `Ctrl+K` | Command palette     |
+| `m`      | Toggle light / dark |
+| `t`      | Cycle theme         |
+| `q`      | Quit                |
 
 Full reference: [Keyboard shortcuts](/docs/shortcuts).
 
@@ -82,14 +82,14 @@ Full reference: [Keyboard shortcuts](/docs/shortcuts).
 
 On Linux package installs, `/var/log/mongodb` is often root-owned. Welcome lists each existing candidate directory with an ordinary (non-root) process. Homebrew log directories under `$(brew --prefix)/var/log/mongodb` are usually user-writable.
 
-| State | Message shown |
-| ----- | ------------- |
-| Loading | `Looking for logs...` |
-| No files in any checked folder | Muted empty-state block (paths checked, how to point MongoScope at a log, how to find `systemLog.path` / `getCmdLineOpts`, Docker/Atlas export note) |
-| Empty section (readable, no MongoDB-like logs; only when another section has files) | `No log files found` |
-| `--log-dir` missing | `Directory does not exist — pick a different path or confirm MongoDB's log location on this system` |
-| Permission denied (directory) | `Permission denied — cannot read this directory` |
-| Other I/O failure | The underlying error message from the filesystem |
+| State                                                                               | Message shown                                                                                                                                        |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loading                                                                             | `Looking for logs...`                                                                                                                                |
+| No files in any checked folder                                                      | Muted empty-state block (paths checked, how to point MongoScope at a log, how to find `systemLog.path` / `getCmdLineOpts`, Docker/Atlas export note) |
+| Empty section (readable, no MongoDB-like logs; only when another section has files) | `No log files found`                                                                                                                                 |
+| `--log-dir` missing                                                                 | `Directory does not exist — pick a different path or confirm MongoDB's log location on this system`                                                  |
+| Permission denied (directory)                                                       | `Permission denied — cannot read this directory`                                                                                                     |
+| Other I/O failure                                                                   | The underlying error message from the filesystem                                                                                                     |
 
 When a selected **file** is unreadable, Welcome shows:
 
@@ -115,13 +115,13 @@ Confirming suspends the TUI briefly and resumes after an interactive password pr
 
 Elevation applies only to Welcome’s log-directory listing and log-file read path. Live connect, credential storage, kill-op, profiler, and config do **not** request elevation.
 
-| Situation | Message | What to do |
-| --------- | ------- | ---------- |
-| Wrong password / sudo policy deny | `Incorrect password or sudo denied.` | Press `r` again, or fix sudoers / use a readable `--log-dir` |
-| Esc / cancel before or during elevate | `Elevated access cancelled.` | Press `r` when ready to try again |
-| `sudo` not on `PATH` | `sudo is not available on this system.` | Install `sudo`, or copy logs into a user-readable `--log-dir` |
-| No response within ~90s | `Timed out waiting for sudo. Try again.` | Press `r` and complete the password prompt promptly |
-| Other elevate failure | `Elevated access failed.` (or a more specific error when available) | Retry, or use an accessible log path |
+| Situation                             | Message                                                             | What to do                                                    |
+| ------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Wrong password / sudo policy deny     | `Incorrect password or sudo denied.`                                | Press `r` again, or fix sudoers / use a readable `--log-dir`  |
+| Esc / cancel before or during elevate | `Elevated access cancelled.`                                        | Press `r` when ready to try again                             |
+| `sudo` not on `PATH`                  | `sudo is not available on this system.`                             | Install `sudo`, or copy logs into a user-readable `--log-dir` |
+| No response within ~90s               | `Timed out waiting for sudo. Try again.`                            | Press `r` and complete the password prompt promptly           |
+| Other elevate failure                 | `Elevated access failed.` (or a more specific error when available) | Retry, or use an accessible log path                          |
 
 `sudo` is optional. MongoScope runs without it; protected directories stay unreadable.
 

@@ -320,9 +320,15 @@ export function SlowQueriesExportDialog({
     return (
       <Dialog open onClose={onCancel} width={64}>
         <box paddingLeft={2} paddingRight={2} paddingBottom={1} gap={1}>
-          <text content="Overwrite existing file?" fg={theme.text} attributes={TextAttributes.BOLD} />
+          <text
+            content="Overwrite existing file?"
+            fg={theme.text}
+            attributes={TextAttributes.BOLD}
+          />
           <text content={displayText(pendingAbsolutePath ?? '')} fg={theme.textMuted} />
-          {errorMessage !== '' ? <text content={displayText(errorMessage)} fg={theme.error} /> : null}
+          {errorMessage !== '' ? (
+            <text content={displayText(errorMessage)} fg={theme.error} />
+          ) : null}
           <text
             content={displayText(isWriting ? 'writing…' : 'enter overwrite · esc back')}
             fg={theme.textMuted}
@@ -335,7 +341,11 @@ export function SlowQueriesExportDialog({
   return (
     <Dialog open onClose={onCancel} width={64}>
       <box paddingLeft={2} paddingRight={2} paddingBottom={1} gap={1}>
-        <text content="Export slow query patterns" fg={theme.text} attributes={TextAttributes.BOLD} />
+        <text
+          content="Export slow query patterns"
+          fg={theme.text}
+          attributes={TextAttributes.BOLD}
+        />
 
         <box flexDirection="row" gap={1}>
           <text
@@ -393,9 +403,7 @@ export function SlowQueriesExportDialog({
         {errorMessage !== '' ? <text content={displayText(errorMessage)} fg={theme.error} /> : null}
         <text
           content={displayText(
-            isWriting
-              ? 'writing…'
-              : 'tab focus · ←→/jk format · enter export · esc cancel',
+            isWriting ? 'writing…' : 'tab focus · ←→/jk format · enter export · esc cancel',
           )}
           fg={theme.textMuted}
         />

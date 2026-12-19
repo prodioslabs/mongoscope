@@ -12,10 +12,10 @@ Use Logs to follow recent lines from the analyzed file or from the connected ser
 
 ## Choose Static or Live
 
-| Mode | Data source | Notes |
-| ---- | ----------- | ----- |
-| Static | Live-tail of the analyzed log file | File poll about every 100 ms; client ring buffer holds recent lines. With a time range (`b`), shows the filtered parse instead of the following ring. |
-| Live | `getLog: 'global'` on the selected connection | Poll about every 1 second |
+| Mode   | Data source                                   | Notes                                                                                                                                                 |
+| ------ | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Static | Live-tail of the analyzed log file            | File poll about every 100 ms; client ring buffer holds recent lines. With a time range (`b`), shows the filtered parse instead of the following ring. |
+| Live   | `getLog: 'global'` on the selected connection | Poll about every 1 second                                                                                                                             |
 
 Press `l` to toggle when a connection is selected.
 
@@ -29,13 +29,13 @@ Press `b` to set the same from/to window used by Slow Queries (absolute, `now-` 
 
 ## Search and filter
 
-| Key | Action |
-| --- | ------ |
-| `space` | Toggle follow (not available while a time range is active) |
-| `/` | Search |
-| `f` | Custom filter |
+| Key                         | Action                                                     |
+| --------------------------- | ---------------------------------------------------------- |
+| `space`                     | Toggle follow (not available while a time range is active) |
+| `/`                         | Search                                                     |
+| `f`                         | Custom filter                                              |
 | `c` / `w` / `r` / `n` / `s` | Category pills: COMMAND / WRITE / REPL / NETWORK / STORAGE |
-| `b` | Static: time range dialog |
-| `x` | Clear active time range |
+| `b`                         | Static: time range dialog                                  |
+| `x`                         | Clear active time range                                    |
 
 All categories are on by default. On the Logs tab, `r` is the REPL category pill — Welcome’s sudo retry (`r`) is Welcome-only.

@@ -53,14 +53,14 @@ Startup alone is a weak pass. Prefer: start → capture → send at least one ke
 
 ## Key syntax in tmux
 
-| Want | `tmux send-keys` |
-| ---- | ---------------- |
-| Letter / digit | `'q'`, `'m'`, `'t'` |
-| Escape | `Escape` |
-| Enter | `Enter` |
-| Ctrl+K (command palette) | `C-k` |
-| Ctrl+C | `C-c` |
-| Tab | `Tab` |
+| Want                     | `tmux send-keys`    |
+| ------------------------ | ------------------- |
+| Letter / digit           | `'q'`, `'m'`, `'t'` |
+| Escape                   | `Escape`            |
+| Enter                    | `Enter`             |
+| Ctrl+K (command palette) | `C-k`               |
+| Ctrl+C                   | `C-c`               |
+| Tab                      | `Tab`               |
 
 Known global shortcuts (see `src/app/shortcuts/global.ts`): `ctrl+k` palette, `?` help, `m` light/dark, `t` cycle theme, `q` quit.
 

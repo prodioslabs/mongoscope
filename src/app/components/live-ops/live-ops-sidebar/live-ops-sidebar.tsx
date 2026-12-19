@@ -105,16 +105,17 @@ function HostMetricsCard({ hostMetrics, error }: HostMetricsCardProps) {
 
   return (
     <>
-      {error != null ? (
-        <text content={displayText(error.message)} fg={theme.error} />
-      ) : null}
+      {error != null ? <text content={displayText(error.message)} fg={theme.error} /> : null}
       {hostMetrics.baselinePending ? (
         <text content={displayText('waiting for first sample…')} fg={theme.textMuted} />
       ) : (
         <>
           <StatLine label="cpu" value={formatCpuPercent(hostMetrics.hostCpuPercent)} />
           <StatLine label="mem used" value={formatHostMemory(hostMetrics.hostMemoryUsedBytes)} />
-          <StatLine label="mem avail" value={formatHostMemory(hostMetrics.hostMemoryAvailableBytes)} />
+          <StatLine
+            label="mem avail"
+            value={formatHostMemory(hostMetrics.hostMemoryAvailableBytes)}
+          />
           <StatLine label="mongod cpu" value={formatCpuPercent(hostMetrics.processCpuPercent)} />
           <StatLine label="mongod rss" value={formatProcessRssMb(hostMetrics.processResidentMb)} />
         </>

@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import diagnosticLinux from './fixtures/diagnostic-data-linux.json'
-import {
-  parseSystemMetrics,
-  parseSystemMetricsFromDiagnosticData,
-} from './parse-system-metrics'
+import { parseSystemMetrics, parseSystemMetricsFromDiagnosticData } from './parse-system-metrics'
 
 describe('parseSystemMetricsFromDiagnosticData', () => {
   it('extracts host cpu and memory from a redacted Linux fixture', () => {

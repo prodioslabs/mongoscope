@@ -16,13 +16,13 @@ Prefer filtering on the collection that carries the selective predicate first:
 ```javascript
 // Prefer: filter sessions, then join customers
 db.sessions.aggregate([
-  { $match: { status: "active", createdAt: { $gte: ISODate("2026-01-01") } } },
+  { $match: { status: 'active', createdAt: { $gte: ISODate('2026-01-01') } } },
   {
     $lookup: {
-      from: "customers",
-      localField: "customerId",
-      foreignField: "_id",
-      as: "customer",
+      from: 'customers',
+      localField: 'customerId',
+      foreignField: '_id',
+      as: 'customer',
     },
   },
 ])
@@ -36,20 +36,20 @@ An equality `$lookup` (`localField` / `foreignField`) performs better when the f
 
 ```javascript
 db.orders.aggregate([
-  { $match: { status: "open" } },
+  { $match: { status: 'open' } },
   {
     $lookup: {
-      from: "sessions",
-      let: { orderCustomerId: "$customerId" },
+      from: 'sessions',
+      let: { orderCustomerId: '$customerId' },
       pipeline: [
         {
           $match: {
-            $expr: { $eq: ["$customerId", "$$orderCustomerId"] },
-            status: "active",
+            $expr: { $eq: ['$customerId', '$$orderCustomerId'] },
+            status: 'active',
           },
         },
       ],
-      as: "sessions",
+      as: 'sessions',
     },
   },
 ])
@@ -67,14 +67,14 @@ When `$unwind` immediately follows `$lookup` on the `as` field, and a `$match` t
 db.customers.aggregate([
   {
     $lookup: {
-      from: "orders",
-      localField: "_id",
-      foreignField: "customerId",
-      as: "orders",
+      from: 'orders',
+      localField: '_id',
+      foreignField: 'customerId',
+      as: 'orders',
     },
   },
-  { $unwind: "$orders" },
-  { $match: { "orders.status": "shipped" } },
+  { $unwind: '$orders' },
+  { $match: { 'orders.status': 'shipped' } },
 ])
 ```
 
@@ -90,18 +90,26 @@ Prefer ordinary query predicates when you can. They use indexes the same way `fi
 
 ```javascript
 // Prefer
-{ createdAt: { $gte: ISODate("2026-01-01") } }
+{
+  createdAt: {
+    $gte: ISODate('2026-01-01')
+  }
+}
 
 // Avoid when a plain predicate works
-{ $expr: { $gte: ["$createdAt", ISODate("2026-01-01")] } }
+{
+  $expr: {
+    $gte: ['$createdAt', ISODate('2026-01-01')]
+  }
+}
 ```
 
 Index support for `$expr` inside a `$lookup` `$match` changed across versions:
 
-| MongoDB | Indexed `$expr` comparisons in `$lookup` | Still not indexed |
-| --- | --- | --- |
-| Through 4.4 | `$eq` only (range operators `$lt` / `$lte` / `$gt` / `$gte` cannot use the index) | Multikey indexes; comparisons with an array or undefined operand; comparisons with more than one field-path operand |
-| 5.0+ | `$eq`, `$lt`, `$lte`, `$gt`, `$gte` when comparing a field to a constant (`let` must resolve to a constant) | Empty or missing `let` values; multikey indexes; partial or sparse indexes (current manual); field-to-field comparisons; other expression shapes (for example `$cond` over computed values) |
+| MongoDB     | Indexed `$expr` comparisons in `$lookup`                                                                    | Still not indexed                                                                                                                                                                           |
+| ----------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Through 4.4 | `$eq` only (range operators `$lt` / `$lte` / `$gt` / `$gte` cannot use the index)                           | Multikey indexes; comparisons with an array or undefined operand; comparisons with more than one field-path operand                                                                         |
+| 5.0+        | `$eq`, `$lt`, `$lte`, `$gt`, `$gte` when comparing a field to a constant (`let` must resolve to a constant) | Empty or missing `let` values; multikey indexes; partial or sparse indexes (current manual); field-to-field comparisons; other expression shapes (for example `$cond` over computed values) |
 
 Outside `$lookup`, use plain predicates for ranges and equality whenever possible. Computed `$expr` forms and same-document field comparisons are poor candidates for index bounds.
 
@@ -111,12 +119,12 @@ Outside `$lookup`, use plain predicates for ranges and equality whenever possibl
 
 ```javascript
 db.orders.aggregate([
-  { $match: { createdAt: { $gte: ISODate("2026-01-01") } } },
+  { $match: { createdAt: { $gte: ISODate('2026-01-01') } } },
   {
     $facet: {
-      byStatus: [{ $group: { _id: "$status", n: { $sum: 1 } } }],
+      byStatus: [{ $group: { _id: '$status', n: { $sum: 1 } } }],
       topCustomers: [
-        { $group: { _id: "$customerId", total: { $sum: "$amount" } } },
+        { $group: { _id: '$customerId', total: { $sum: '$amount' } } },
         { $sort: { total: -1 } },
         { $limit: 10 },
       ],
@@ -131,10 +139,12 @@ For predicates that mix equality, sort, and range, order compound index keys wit
 
 ```javascript
 // Query shape
-db.orders.find({
-  status: "open",
-  createdAt: { $gte: ISODate("2026-01-01") },
-}).sort({ amount: -1 })
+db.orders
+  .find({
+    status: 'open',
+    createdAt: { $gte: ISODate('2026-01-01') },
+  })
+  .sort({ amount: -1 })
 
 // ESR-oriented index: equality → sort → range
 db.orders.createIndex({ status: 1, amount: -1, createdAt: 1 })
@@ -142,20 +152,22 @@ db.orders.createIndex({ status: 1, amount: -1, createdAt: 1 })
 
 Equality keys come first (any order relative to each other). Put sort keys next when avoiding an in-memory sort matters. Range keys come last so they do not break the sorted prefix. If the range predicate is extremely selective and an in-memory sort is acceptable, an equality → range → sort (ERS) layout can be better — confirm with `explain`.
 
-| Symptom | Likely cause | What to try |
-| --- | --- | --- |
-| `COLLSCAN` on a selective filter | No usable index prefix | Add or reorder a compound index for the equality / range fields |
-| `SORT` (or `scanAndOrder`) with a large `nReturned` | Sort not satisfied by the index | Follow ESR so sort keys sit after equality and before range |
-| High `totalDocsExamined` vs `nReturned` | Weak selectivity or wrong field order | Tighten `$match`, move selective equality earlier in the index |
-| Good source plan, slow `$lookup` | Missing foreign index | Index `foreignField` or the `$lookup` pipeline `$match` fields |
+| Symptom                                             | Likely cause                          | What to try                                                     |
+| --------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------- |
+| `COLLSCAN` on a selective filter                    | No usable index prefix                | Add or reorder a compound index for the equality / range fields |
+| `SORT` (or `scanAndOrder`) with a large `nReturned` | Sort not satisfied by the index       | Follow ESR so sort keys sit after equality and before range     |
+| High `totalDocsExamined` vs `nReturned`             | Weak selectivity or wrong field order | Tighten `$match`, move selective equality earlier in the index  |
+| Good source plan, slow `$lookup`                    | Missing foreign index                 | Index `foreignField` or the `$lookup` pipeline `$match` fields  |
 
 ## Verify with explain
 
 ```javascript
-db.orders.explain("executionStats").aggregate([
-  { $match: { status: "open", createdAt: { $gte: ISODate("2026-01-01") } } },
-  { $sort: { amount: -1 } },
-])
+db.orders
+  .explain('executionStats')
+  .aggregate([
+    { $match: { status: 'open', createdAt: { $gte: ISODate('2026-01-01') } } },
+    { $sort: { amount: -1 } },
+  ])
 ```
 
 Read at least:

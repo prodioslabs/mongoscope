@@ -6,9 +6,9 @@ describe('syncPathExtension', () => {
     expect(syncPathExtension('mongoscope-slow-queries-20261008-120000.json', 'csv', false)).toBe(
       'mongoscope-slow-queries-20261008-120000.csv',
     )
-    expect(syncPathExtension('mongoscope-slow-queries-20261008-120000.csv', 'markdown', false)).toBe(
-      'mongoscope-slow-queries-20261008-120000.md',
-    )
+    expect(
+      syncPathExtension('mongoscope-slow-queries-20261008-120000.csv', 'markdown', false),
+    ).toBe('mongoscope-slow-queries-20261008-120000.md')
   })
 
   it('leaves an edited path alone', () => {

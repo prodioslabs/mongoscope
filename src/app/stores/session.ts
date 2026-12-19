@@ -300,7 +300,12 @@ async function runLogParse(
             parseError: 'Permission denied reading this log file — press r to retry with sudo',
             ...(keepPreviousView
               ? {}
-              : { logStore: null, queryPatterns: null, logTimeRange: null, logTimeRangeMeta: null }),
+              : {
+                  logStore: null,
+                  queryPatterns: null,
+                  logTimeRange: null,
+                  logTimeRangeMeta: null,
+                }),
           })
           return 'permission_denied'
         }
@@ -543,11 +548,7 @@ export const useSession = create<SessionState>((set, get) => ({
       return
     }
     const next = clampLogTailLines(lines)
-    if (
-      next === get().logTailLines &&
-      get().logStore != null &&
-      get().logTimeRange == null
-    ) {
+    if (next === get().logTailLines && get().logStore != null && get().logTimeRange == null) {
       return
     }
     set({ logTailLines: next, logTimeRange: null, logTimeRangeMeta: null })
@@ -575,11 +576,7 @@ export const useSession = create<SessionState>((set, get) => ({
       return
     }
     const current = get().logTimeRange
-    if (
-      range == null &&
-      current == null &&
-      get().logStore != null
-    ) {
+    if (range == null && current == null && get().logStore != null) {
       return
     }
     if (

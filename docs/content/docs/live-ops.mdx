@@ -15,22 +15,22 @@ Use Live Ops for active and queued operations, collection activity, and host/pro
 
 While the tab is open and connected, MongoScope polls about every 1 second.
 
-| Area | Contents |
-| ---- | -------- |
-| Operations table | `currentOp` rows (active and queued). The plan column highlights `COLLSCAN` as error severity. |
-| Collection top | Read/write time deltas from consecutive `top` samples (mongotop-style · 1s sample). The first poll is a baseline (“waiting for first sample…”). |
-| Sidebar | Connections, queued ops, host, lock waits |
+| Area             | Contents                                                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Operations table | `currentOp` rows (active and queued). The plan column highlights `COLLSCAN` as error severity.                                                  |
+| Collection top   | Read/write time deltas from consecutive `top` samples (mongotop-style · 1s sample). The first poll is a baseline (“waiting for first sample…”). |
+| Sidebar          | Connections, queued ops, host, lock waits                                                                                                       |
 
 ### Host card
 
 The host card shows figures from the **database server** (the mongod or mongos you connected to), not your laptop:
 
-| Metric | Source |
-| ------ | ------ |
-| Host CPU % | `getDiagnosticData` → `systemMetrics.cpu` deltas |
-| Mem used / avail | `systemMetrics.memory` (`MemTotal_kb`, `MemAvailable_kb`) |
-| mongod CPU % | `serverStatus.extra_info` user/system time vs `uptimeMillis` |
-| mongod RSS | `serverStatus.mem.resident` |
+| Metric           | Source                                                       |
+| ---------------- | ------------------------------------------------------------ |
+| Host CPU %       | `getDiagnosticData` → `systemMetrics.cpu` deltas             |
+| Mem used / avail | `systemMetrics.memory` (`MemTotal_kb`, `MemAvailable_kb`)    |
+| mongod CPU %     | `serverStatus.extra_info` user/system time vs `uptimeMillis` |
+| mongod RSS       | `serverStatus.mem.resident`                                  |
 
 Limits:
 

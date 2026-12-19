@@ -290,11 +290,7 @@ function MemberCard({ member }: MemberCardProps) {
         fg={member.severity === 'warning' ? theme.warning : theme.textMuted}
         wrapMode="none"
       />
-      <text
-        content={displayText(member.host)}
-        fg={theme.textMuted}
-        wrapMode="none"
-      />
+      <text content={displayText(member.host)} fg={theme.textMuted} wrapMode="none" />
     </box>
   )
 }
@@ -302,7 +298,14 @@ function MemberCard({ member }: MemberCardProps) {
 function TopologyLegend() {
   const theme = useTheme((s) => s.theme)
   return (
-    <box flexDirection="row" gap={2} flexShrink={0} paddingTop={1} paddingLeft={1} alignItems="center">
+    <box
+      flexDirection="row"
+      gap={2}
+      flexShrink={0}
+      paddingTop={1}
+      paddingLeft={1}
+      alignItems="center"
+    >
       <text content="Legend" fg={theme.textMuted} attributes={TextAttributes.BOLD} />
       <text content={displayText('★  PRIMARY')} fg={theme.success} wrapMode="none" />
       <text content={displayText('↓  SECONDARY')} fg={theme.info} wrapMode="none" />
