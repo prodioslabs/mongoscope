@@ -40,11 +40,11 @@ bun start --help
 
 ### Mutual exclusion
 
-Use **either** `--uri` **or** the discrete `--host` / `--port` / `--username` / `--password` / `--auth-db` set — not both. `--host` is required when any of the other discrete flags are set. Password without username fails.
+Use **either** `--uri` **or** the discrete `--host` / `--port` / `--username` / `--password` / `--auth-db` set, not both. `--host` is required when any of the other discrete flags are set. Password without username fails.
 
 ### Ephemeral connect
 
-CLI connection flags activate a session-only live connection (`cli-ephemeral`). Credentials are not written to `Bun.secrets` or `config.json`. Save a profile in the app when you need persistence — see [Connections](/docs/connections).
+CLI connection flags activate a session-only live connection (`cli-ephemeral`). Credentials are not written to `Bun.secrets` or `config.json`. Save a profile in the app when you need persistence. See [Connections](/docs/connections).
 
 ## Startup combinations
 

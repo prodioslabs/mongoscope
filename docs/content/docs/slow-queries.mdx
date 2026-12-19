@@ -7,8 +7,8 @@ Use Slow Queries to inspect repeated slow shapes from a parsed log file or from 
 
 ## Prerequisites
 
-- Dashboard open with a parsed log (Static) — see [Getting started](/docs/getting-started)
-- For Live mode: a selected connection — see [Connections](/docs/connections)
+- Dashboard open with a parsed log (Static). See [Getting started](/docs/getting-started)
+- For Live mode: a selected connection. See [Connections](/docs/connections)
 - For Live profiling enable: permission to run `profile` on the selected database
 
 ## Choose Static or Live
@@ -40,11 +40,11 @@ MongoScope sets profiler level `1` and `slowms` (default `100`). It never sets l
 | `s`                   | Static: log tail size (last N lines; clears an active time range). Live: profiler sample window. Both: presets / custom; default `100000`, clamp `1`–`1000000` |
 | `b`                   | Static only: time range dialog. Live: status hint to switch to Static                                                                                          |
 
-From details, press `i` to jump to Indexes with a suggested vs existing index comparison (read-only — create indexes outside MongoScope). See the [Indexing guide](/docs/indexing-guide).
+From details, press `i` to jump to Indexes with a suggested vs existing index comparison (read-only; create indexes outside MongoScope). See the [Indexing guide](/docs/indexing-guide).
 
 ## Time range (Static)
 
-Press `b` to limit Slow Queries (and Logs) to a from/to window. The expression style is familiar from Grafana (`now-15m`, absolute times); it is **not** a Grafana or Loki clone.
+Press `b` to limit Slow Queries (and Logs) to a from/to window. The fields accept Grafana-style expressions (`now-15m`, absolute times).
 
 | Input                         | Meaning                                                                     |
 | ----------------------------- | --------------------------------------------------------------------------- |
@@ -54,7 +54,7 @@ Press `b` to limit Slow Queries (and Logs) to a from/to window. The expression s
 | `end`, `end-<n>s\|m\|h\|d\|w` | Relative to the newest timestamp in the file.                               |
 | empty                         | Open-ended on that side.                                                    |
 
-Presets (15m / 1h / 6h / 24h / 7d) use the dialog **Relative to** anchor (default: log end). Explicit `now` / `end` in the fields ignore the anchor. Zone toggles Local / UTC for absolute input and display. On Apply, expressions resolve **once** into absolute instants (footer shows the resolved range and `fixed` — it does not slide). Reopening keeps the previous expressions; Enter re-resolves them. Both ends are inclusive. **All** / `x` clears. Applying `s` (tail size) also clears the range. Session-only; cleared when you load a new log. Re-parse cap: ≤128 MiB (plain files prefer the newest portion when capped; gzip larger than 128 MiB after decompression is rejected).
+Presets (15m / 1h / 6h / 24h / 7d) use the dialog **Relative to** anchor (default: log end). Explicit `now` / `end` in the fields ignore the anchor. Zone toggles Local / UTC for absolute input and display. On Apply, expressions resolve **once** into absolute instants (footer shows the resolved range and `fixed`; it does not slide). Reopening keeps the previous expressions; Enter re-resolves them. Both ends are inclusive. **All** / `x` clears. Applying `s` (tail size) also clears the range. Session-only; cleared when you load a new log. Re-parse cap: ≤128 MiB (plain files prefer the newest portion when capped; gzip larger than 128 MiB after decompression is rejected).
 
 ## History (Query Time Machine)
 
@@ -66,18 +66,18 @@ Limits (match the parser):
 | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | File    | One path only (`--log-path` or the Welcome pick). Rotated siblings are not joined.                                                                                                           |
 | Window  | Last N lines of that file (`s`), or the active time range from `b` when set. Default tail `100000`; clamp `1`–`1000000`. Byte cap `128` MiB (plain files; gzip must decompress to ≤128 MiB). |
-| Samples | Ops that already crossed `slowms` in that window — not a pre-slow baseline.                                                                                                                  |
+| Samples | Ops that already crossed `slowms` in that window. This is not a pre-slow baseline.                                                                                                           |
 
 | Field                      | Meaning                                                                                                                                      |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| First / last slow          | First and last timestamps of this shape in the current parse window (ops above `slowms` only — not a true baseline)                          |
+| First / last slow          | First and last timestamps of this shape in the current parse window (ops above `slowms` only; not a true baseline)                           |
 | Avg ms / volume sparklines | Latency and occurrence buckets over the parse window                                                                                         |
 | Early / late               | Midpoint split of this pattern’s own span: count, avg ms, modal plan                                                                         |
 | Regression score           | Heuristic from avg ms, examined/returned, and plan mix; needs ≥5 samples in each half or marked low confidence. Sort with `g` on Static only |
 | Plan changes               | Modal plan transitions across time buckets (e.g. IXSCAN → COLLSCAN)                                                                          |
 | Index events               | `Index build` start/complete, `CMD: dropIndexes`, and slow `createIndexes` lines for the same namespace in this file                         |
 
-Same-period index lines are **correlation**, not proof of cause. MongoScope does **not** store history, plans, or index snapshots — analysis is in-memory for this session. Live mode shows a short notice: Time Machine is static log analysis only (`system.profile` has no durable history).
+Same-period index lines are **correlation**, not proof of cause. MongoScope does **not** store history, plans, or index snapshots. Analysis is in-memory for this session. Live mode shows a short notice: Time Machine is static log analysis only (`system.profile` has no durable history).
 
 ## Export patterns
 

@@ -7,8 +7,8 @@ Use Logs to follow recent lines from the analyzed file or from the connected ser
 
 ## Prerequisites
 
-- For Static: a log already opened through Welcome or `--log-path` — see [Getting started](/docs/getting-started)
-- For Live: a selected connection — see [Connections](/docs/connections)
+- For Static: a log already opened through Welcome or `--log-path`. See [Getting started](/docs/getting-started)
+- For Live: a selected connection. See [Connections](/docs/connections)
 
 ## Choose Static or Live
 
@@ -21,11 +21,11 @@ Press `l` to toggle when a connection is selected.
 
 ### Live fidelity
 
-The server `getLog` path is a **rolling RAM buffer (~1024 events)** — not a durable full history. The UI shows a banner to that effect. Prefer Static (file) when you need a longer on-disk trail. Time range (`b`) does not apply in Live.
+The server `getLog` path is a **rolling RAM buffer (~1024 events)**. It is not a durable full history. The UI shows a banner to that effect. Prefer Static (file) when you need a longer on-disk trail. Time range (`b`) does not apply in Live.
 
 ## Time range (Static)
 
-Press `b` to set the same from/to window used by Slow Queries (absolute, `now-` / `end-` expressions, or presets — see [Slow Queries](/docs/slow-queries#time-range-static)). While a range is active, Logs leaves the following ring and lists lines from that parse; `space` follow is disabled; the range is **fixed** (does not slide with the clock). Press `x` to clear, or **All** in the dialog.
+Press `b` to set the same from/to window used by Slow Queries (absolute, `now-` / `end-` expressions, or presets; see [Slow Queries](/docs/slow-queries#time-range-static)). While a range is active, Logs leaves the following ring and lists lines from that parse; `space` follow is disabled; the range is **fixed** (does not slide with the clock). Press `x` to clear, or **All** in the dialog.
 
 ## Search and filter
 
@@ -38,4 +38,4 @@ Press `b` to set the same from/to window used by Slow Queries (absolute, `now-` 
 | `b`                         | Static: time range dialog                                  |
 | `x`                         | Clear active time range                                    |
 
-All categories are on by default. On the Logs tab, `r` is the REPL category pill — Welcome’s sudo retry (`r`) is Welcome-only.
+All categories are on by default. On the Logs tab, `r` is the REPL category pill. Welcome’s sudo retry (`r`) is Welcome-only.

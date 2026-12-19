@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/github/license/prodioslabs/mongoscope)](./LICENSE)
 [![Docs](https://img.shields.io/badge/docs-mongoscope.prodioslabs.in-informational)](https://mongoscope.prodioslabs.in/docs)
 
-**See which MongoDB queries are killing your latency, without leaving the terminal.**
+**See which MongoDB queries are killing your latency in the terminal.**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/prodioslabs/mongoscope/main/install.sh | bash
@@ -51,25 +51,25 @@ Connections land in your OS keychain (`Bun.secrets`) when available, otherwise p
 ## Quick start
 
 1. Run `mongoscope` in a real interactive terminal (do not pipe stdout).
-2. On the Welcome screen, pick a log from a detected platform folder (Linux packages: `/var/log/mongodb`; macOS Homebrew when present: `$(brew --prefix)/var/log/mongodb`, and `/var/log/mongodb` when that directory exists) or from `--log-dir` (default: current directory). Welcome lists matching files in those folders only — it does not search subfolders. A name matches when it ends in `.log` or starts with `mongod.log` or `mongos.log`, including rotated names such as `mongod.log.1` and `mongod.log.1.gz`. Gzip files are decompressed on read to a temporary file (128 MiB decompressed limit). bzip2, zstd, and xz are listed when the name matches, but they are not decompressed.
+2. On the Welcome screen, pick a log from a detected platform folder (Linux packages: `/var/log/mongodb`; macOS Homebrew when present: `$(brew --prefix)/var/log/mongodb`, and `/var/log/mongodb` when that directory exists) or from `--log-dir` (default: current directory). Welcome lists matching files in those folders only. It does not search subfolders. A name matches when it ends in `.log` or starts with `mongod.log` or `mongos.log`, including rotated names such as `mongod.log.1` and `mongod.log.1.gz`. Gzip files are decompressed on read to a temporary file (128 MiB decompressed limit). bzip2, zstd, and xz are listed when the name matches, but they are not decompressed.
 3. Press `Enter`. MongoScope parses the last 100k lines and opens the dashboard on **Slow Queries**.
 
 For live tabs, press `2` (Live Ops) and fill in the inline add form, use `Ctrl+K` → Manage connections, or start with `mongoscope --uri mongodb://localhost:27017` for a session-only connect. See [Connections](https://mongoscope.prodioslabs.in/docs/connections).
 
 If a listed log directory is root-owned (common for Linux `/var/log/mongodb`), Welcome offers **retry with sudo** (`r`): short-lived `sudo -- ls` for listing, then `sudo -- head` plus `sudo -- tail` for plain logs or `sudo -- cat` for gzip logs. The app itself never runs as root. See [Permissions and elevated access](https://mongoscope.prodioslabs.in/docs/getting-started#permissions-and-elevated-access).
 
-| Key                       | Action                                                                     |
-| ------------------------- | -------------------------------------------------------------------------- |
-| `1`–`5` / Tab / Shift+Tab | Switch tabs                                                                |
-| `c`                       | Connections (Live Ops / Replication / Indexes)                             |
-| `l`                       | Toggle Static ↔ Live (Slow Queries / Logs)                                 |
-| `b`                       | Static time range — absolute / now- / end- / presets (Slow Queries / Logs) |
-| `x`                       | Export Slow Queries patterns (JSON/CSV/Markdown)                           |
-| `s`                       | Slow Queries: log tail size / live sample window                           |
-| `?`                       | Help                                                                       |
-| `Ctrl+K`                  | Command palette                                                            |
-| `m` / `t`                 | Light-dark / cycle theme                                                   |
-| `q`                       | Quit                                                                       |
+| Key                       | Action                                                                    |
+| ------------------------- | ------------------------------------------------------------------------- |
+| `1`–`5` / Tab / Shift+Tab | Switch tabs                                                               |
+| `c`                       | Connections (Live Ops / Replication / Indexes)                            |
+| `l`                       | Toggle Static ↔ Live (Slow Queries / Logs)                                |
+| `b`                       | Static time range: absolute / now- / end- / presets (Slow Queries / Logs) |
+| `x`                       | Export Slow Queries patterns (JSON/CSV/Markdown)                          |
+| `s`                       | Slow Queries: log tail size / live sample window                          |
+| `?`                       | Help                                                                      |
+| `Ctrl+K`                  | Command palette                                                           |
+| `m` / `t`                 | Light-dark / cycle theme                                                  |
+| `q`                       | Quit                                                                      |
 
 Full reference: [Keyboard shortcuts](https://mongoscope.prodioslabs.in/docs/shortcuts).
 
@@ -110,10 +110,10 @@ bun install
 bun start --log-path examples/mongod.log.sample
 ```
 
-Report security issues privately — see [SECURITY.md](./SECURITY.md). Participation follows the [Code of conduct](./CODE_OF_CONDUCT.md).
+Report security issues privately. See [SECURITY.md](./SECURITY.md). Participation follows the [Code of conduct](./CODE_OF_CONDUCT.md).
 
 Built with [Bun](https://bun.sh) and [OpenTUI](https://github.com/anomalyco/opentui).
 
 ## License
 
-MIT License — see [LICENSE](./LICENSE) for details.
+MIT License. See [LICENSE](./LICENSE) for details.

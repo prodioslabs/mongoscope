@@ -7,7 +7,7 @@ Open MongoScope, pick a log, and reach the dashboard.
 
 ## Prerequisites
 
-- MongoScope installed — see [Installation](/docs/installation)
+- MongoScope installed. See [Installation](/docs/installation)
 - A real interactive TTY (do not pipe stdout)
 - Optional: a readable MongoDB log file, or a live MongoDB URI for later tabs
 
@@ -87,13 +87,13 @@ On Linux package installs, `/var/log/mongodb` is often root-owned. Welcome lists
 | Loading                                                                             | `Looking for logs...`                                                                                                                                |
 | No files in any checked folder                                                      | Muted empty-state block (paths checked, how to point MongoScope at a log, how to find `systemLog.path` / `getCmdLineOpts`, Docker/Atlas export note) |
 | Empty section (readable, no MongoDB-like logs; only when another section has files) | `No log files found`                                                                                                                                 |
-| `--log-dir` missing                                                                 | `Directory does not exist — pick a different path or confirm MongoDB's log location on this system`                                                  |
-| Permission denied (directory)                                                       | `Permission denied — cannot read this directory`                                                                                                     |
+| `--log-dir` missing                                                                 | `Directory does not exist. Pick a different path or confirm MongoDB's log location on this system`                                                   |
+| Permission denied (directory)                                                       | `Permission denied. Cannot read this directory`                                                                                                      |
 | Other I/O failure                                                                   | The underlying error message from the filesystem                                                                                                     |
 
 When a selected **file** is unreadable, Welcome shows:
 
-`Permission denied reading this log file — press r to retry with sudo`
+`Permission denied reading this log file. Press r to retry with sudo.`
 
 ### Retry with sudo
 
@@ -127,6 +127,6 @@ Elevation applies only to Welcome’s log-directory listing and log-file read pa
 
 ## Next steps
 
-- [Connections](/docs/connections) — save a profile and use live tabs
-- [Slow Queries](/docs/slow-queries) — patterns, profiling, and export
-- [CLI flags](/docs/cli) — skip Welcome or open with an ephemeral live URI
+- [Connections](/docs/connections): save a profile and use live tabs
+- [Slow Queries](/docs/slow-queries): patterns, profiling, and export
+- [CLI flags](/docs/cli): skip Welcome or open with an ephemeral live URI

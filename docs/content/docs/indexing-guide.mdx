@@ -150,7 +150,7 @@ db.orders
 db.orders.createIndex({ status: 1, amount: -1, createdAt: 1 })
 ```
 
-Equality keys come first (any order relative to each other). Put sort keys next when avoiding an in-memory sort matters. Range keys come last so they do not break the sorted prefix. If the range predicate is extremely selective and an in-memory sort is acceptable, an equality → range → sort (ERS) layout can be better — confirm with `explain`.
+Equality keys come first (any order relative to each other). Put sort keys next when avoiding an in-memory sort matters. Range keys come last so they do not break the sorted prefix. If the range predicate is extremely selective and an in-memory sort is acceptable, an equality → range → sort (ERS) layout can be better. Confirm with `explain`.
 
 | Symptom                                             | Likely cause                          | What to try                                                     |
 | --------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------- |
@@ -172,9 +172,9 @@ db.orders
 
 Read at least:
 
-- `totalKeysExamined` — index keys touched
-- `totalDocsExamined` — documents fetched
-- `nReturned` — documents returned
+- `totalKeysExamined`: index keys touched
+- `totalDocsExamined`: documents fetched
+- `nReturned`: documents returned
 - Stage names such as `IXSCAN`, `COLLSCAN`, `FETCH`, `SORT`
 
 A healthy selective plan often keeps examined counts close to `nReturned` and shows `IXSCAN` without a blocking `SORT` when the index covers the sort. A `COLLSCAN` or examined ≫ returned ratio is a signal to reshape the query or the index. MongoScope’s Slow Queries plan and examined / returned columns show the same signals from logged or profiled samples; re-check the live plan in mongosh when you change indexes.
@@ -187,7 +187,7 @@ db.orders.aggregate([{ $indexStats: {} }])
 
 Each document includes `accesses.ops` (user operations that used the index on this host) and `accesses.since` (when that counter started). Counters reset when `mongod` restarts, when the index is dropped and recreated, or when the index is modified with `collMod`. Stats are **per member**: run `$indexStats` on each replica-set or shard node you care about. MongoScope’s Indexes tab shows ops / since for the connected node only.
 
-TTL deletions, chunk splits, and migrations do **not** increment `ops`. A TTL index can therefore show low or zero ops while still expiring documents. Do not drop `_id`, and do not drop a unique index only because `ops` is low — uniqueness and primary-key access are not the same thing as a busy read index.
+TTL deletions, chunk splits, and migrations do **not** increment `ops`. A TTL index can therefore show low or zero ops while still expiring documents. Do not drop `_id`, and do not drop a unique index only because `ops` is low. Uniqueness and primary-key access are not the same thing as a busy read index.
 
 ## Cautious removal checklist
 
