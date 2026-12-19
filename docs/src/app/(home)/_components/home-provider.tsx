@@ -43,7 +43,7 @@ type HomeState = {
   quitState: QuitState
   pressedKeys: ReadonlySet<string>
   shortcutsEnabled: boolean
-  /** Null until mounted — next-themes only knows the mode on the client. */
+  /** Null until mounted. The next-themes library only knows the mode on the client. */
   colorMode: 'light' | 'dark' | null
 }
 
@@ -463,7 +463,7 @@ function writeShortcutPreference(enabled: boolean) {
   try {
     localStorage.setItem(shortcutsStorageKey, enabled ? 'on' : 'off')
   } catch {
-    // Storage blocked — the in-memory fallback carries the choice.
+    // Storage blocked. The in-memory fallback carries the choice.
   }
   for (const listener of shortcutListeners) {
     listener()

@@ -2,12 +2,12 @@ import type { CSSProperties } from 'react'
 import { accessibleForegroundColor, tintWithCard } from './accessible-muted'
 import { tuiThemes, type TuiThemeName } from './tui-themes'
 
-/** Light-mode paper used by `color-mix(..., var(--tui-card))` — matches `:root` in globals.css. */
+/** Light-mode paper used by `color-mix(..., var(--tui-card))`. Matches `:root` in globals.css. */
 const lightCardHex = '#ffffff'
 
 /**
  * The TUI theme's light and dark palettes, picked by the site's `color-scheme`
- * through `light-dark()` — terminals and accents follow `m` like in the app.
+ * through `light-dark()`. Terminals and accents follow `m` like in the app.
  *
  * Loaded on demand when the visitor cycles off the default gruvbox CSS in globals.
  */

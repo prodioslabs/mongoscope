@@ -4,7 +4,7 @@ import { docsRoute } from './shared'
 import { defineDocs } from 'fumadocs-mdx/macro'
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema'
 
-// `dir` must be a string literal — fumadocs-mdx macros resolve content at bundle time.
+// `dir` must be a string literal. The fumadocs-mdx macros resolve content at bundle time.
 const docs = defineDocs({
   dir: 'content/docs',
   docs: {

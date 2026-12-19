@@ -13,7 +13,7 @@ export function ClosingCta() {
           id="closing-heading"
           className="mt-4 mb-2 text-[clamp(1.6rem,3.4vw,2.25rem)] leading-[1.15] font-bold tracking-tight text-balance"
         >
-          Stop guessing why Mongo is slow.
+          Find why Mongo is slow.
         </h2>
         <p className="mb-5.5 text-fd-muted-foreground">
           Free and open source. Install in one line.

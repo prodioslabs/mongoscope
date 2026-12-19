@@ -178,7 +178,7 @@ function writeIfChanged(path: string, next: string) {
   try {
     current = readFileSync(path, 'utf8')
   } catch {
-    // First run — nothing to compare against.
+    // First run. Nothing to compare against.
   }
   if (current === next) {
     console.log(`unchanged ${path}`)

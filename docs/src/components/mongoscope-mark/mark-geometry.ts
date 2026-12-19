@@ -33,8 +33,8 @@ export const markSpike = {
 } as const
 
 /**
- * CSS vars for the React mark (values in `globals.css`). Favicon bake still needs hex —
- * keep `markColors` identical to `--tui-mark-*`.
+ * CSS vars for the React mark (values in `globals.css`). Favicon bake still needs hex.
+ * Keep `markColors` identical to `--tui-mark-*`.
  */
 export const markColorVars = {
   tile: 'var(--tui-mark-tile)',

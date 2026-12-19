@@ -1,7 +1,7 @@
 import { generateOGImage } from 'fumadocs-ui/og'
 import { appName, siteTagline, siteUrl } from '@/lib/shared'
 
-export const alt = `${appName} — ${siteTagline}`
+export const alt = `${appName}: ${siteTagline}`
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
