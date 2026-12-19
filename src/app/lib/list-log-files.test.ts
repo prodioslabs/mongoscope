@@ -1,8 +1,13 @@
-import { chmod, mkdtemp, rm, utimes, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { filesFromListResult, listErrorFromUnknown, listLogFiles } from './list-log-files'
+import {
+  filesFromListResult,
+  isMongoLogFile,
+  listErrorFromUnknown,
+  listLogFiles,
+} from './list-log-files'
 
 const tempRoots: string[] = []
 
@@ -45,6 +50,29 @@ describe('listErrorFromUnknown', () => {
   })
 })
 
+describe('isMongoLogFile', () => {
+  it('matches current, rotated, timestamped, and gzip MongoDB log names', () => {
+    expect(isMongoLogFile('mongod.log')).toBe(true)
+    expect(isMongoLogFile('mongod.log.1')).toBe(true)
+    expect(isMongoLogFile('mongod.log.2026-11-10T00-00-00')).toBe(true)
+    expect(isMongoLogFile('mongod.log.1.gz')).toBe(true)
+    expect(isMongoLogFile('mongos.log')).toBe(true)
+    expect(isMongoLogFile('mongos.log.1.gz')).toBe(true)
+    expect(isMongoLogFile('notes.log')).toBe(true)
+    expect(isMongoLogFile('mongod.log.1.bz2')).toBe(true)
+    expect(isMongoLogFile('mongod.log.1.zst')).toBe(true)
+    expect(isMongoLogFile('mongod.log.1.xz')).toBe(true)
+  })
+
+  it('rejects names that are not MongoDB-like logs', () => {
+    expect(isMongoLogFile('readme.txt')).toBe(false)
+    expect(isMongoLogFile('mongod')).toBe(false)
+    expect(isMongoLogFile('notes.log.bz2')).toBe(false)
+    expect(isMongoLogFile('archive.zst')).toBe(false)
+    expect(isMongoLogFile('dump.xz')).toBe(false)
+  })
+})
+
 describe('listLogFiles', () => {
   it('returns ok with mongo-like files newest-first', async () => {
     const dir = await makeTempDir()
@@ -66,6 +94,54 @@ describe('listLogFiles', () => {
     await writeFile(join(dir, 'readme.txt'), 'hi\n', 'utf8')
 
     await expect(listLogFiles(dir)).resolves.toEqual({ status: 'empty' })
+  })
+
+  it('returns empty when the directory itself is empty', async () => {
+    const dir = await makeTempDir()
+    await expect(listLogFiles(dir)).resolves.toEqual({ status: 'empty' })
+  })
+
+  it('lists rotated MongoDB names with bz2, zst, and xz suffixes', async () => {
+    const dir = await makeTempDir()
+    await writeFile(join(dir, 'mongod.log.1.bz2'), 'bz2\n', 'utf8')
+    await writeFile(join(dir, 'mongod.log.1.zst'), 'zst\n', 'utf8')
+    await writeFile(join(dir, 'mongod.log.1.xz'), 'xz\n', 'utf8')
+    await writeFile(join(dir, 'notes.log.bz2'), 'nope\n', 'utf8')
+    await writeFile(join(dir, 'archive.zst'), 'nope\n', 'utf8')
+    await writeFile(join(dir, 'dump.xz'), 'nope\n', 'utf8')
+
+    const result = await listLogFiles(dir)
+    expect(result.status).toBe('ok')
+    if (result.status === 'ok') {
+      expect(result.files.toSorted()).toEqual(
+        ['mongod.log.1.bz2', 'mongod.log.1.zst', 'mongod.log.1.xz'].toSorted(),
+      )
+    }
+  })
+
+  it('lists rotated and gzip names and does not search subdirectories', async () => {
+    const dir = await makeTempDir()
+    const nested = join(dir, 'nested')
+    await writeFile(join(dir, 'mongod.log'), 'current\n', 'utf8')
+    await writeFile(join(dir, 'mongod.log.1'), 'rotated\n', 'utf8')
+    await writeFile(join(dir, 'mongod.log.2026-11-10T00-00-00'), 'stamp\n', 'utf8')
+    await writeFile(join(dir, 'mongod.log.1.gz'), 'gz\n', 'utf8')
+    await writeFile(join(dir, 'readme.txt'), 'nope\n', 'utf8')
+    await mkdir(nested)
+    await writeFile(join(nested, 'mongod.log'), 'nested\n', 'utf8')
+
+    const result = await listLogFiles(dir)
+    expect(result.status).toBe('ok')
+    if (result.status === 'ok') {
+      expect(result.files.toSorted()).toEqual(
+        [
+          'mongod.log',
+          'mongod.log.1',
+          'mongod.log.1.gz',
+          'mongod.log.2026-11-10T00-00-00',
+        ].toSorted(),
+      )
+    }
   })
 
   it('returns not_found when the directory does not exist', async () => {

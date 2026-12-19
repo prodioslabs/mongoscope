@@ -73,6 +73,8 @@ describe('formatWelcomeEmptyStateText', () => {
     expect(text).toContain('- /home/user (no matching log files)')
     expect(text).toContain('--log-path')
     expect(text).toContain('--log-dir')
+    expect(text).toContain('not searched recursively')
+    expect(text).toContain('mongod.log.1.gz')
     expect(text).toContain('systemLog.path')
     expect(text).toContain('db.adminCommand({ getCmdLineOpts: 1 })')
     expect(text).toContain('Docker and Atlas')

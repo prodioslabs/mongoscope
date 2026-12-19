@@ -70,6 +70,8 @@ export function formatWelcomeEmptyStateText(checked: WelcomeCheckedDirectory[]):
     '',
     'Point MongoScope at a log with --log-path /path/to/mongod.log, --log-dir /path/to/logs, or run mongoscope from the folder that contains the log.',
     '',
+    'Those folders are not searched recursively. A file is listed when its name ends in .log or starts with mongod.log or mongos.log, including rotated names such as mongod.log.1 and mongod.log.1.gz.',
+    '',
     'To find the log path on a self-managed mongod, check systemLog.path in the config file, or run db.adminCommand({ getCmdLineOpts: 1 }) in mongosh.',
     '',
     'Docker and Atlas do not keep a host log file by default — export or download a log file first, then open it with --log-path.',
