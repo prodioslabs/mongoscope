@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/github/license/prodioslabs/mongoscope)](./LICENSE)
 [![Docs](https://img.shields.io/badge/docs-mongoscope.prodioslabs.in-informational)](https://mongoscope.prodioslabs.in/docs)
 
-**See which MongoDB queries are killing your latency—without leaving the terminal.**
+**See which MongoDB queries are killing your latency, without leaving the terminal.**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/prodioslabs/mongoscope/main/install.sh | bash
@@ -38,10 +38,10 @@ Press `Enter` on a pattern for the query detail, `5` for Logs, `q` to quit.
 
 ## What you get
 
-| Area         | What it surfaces                                                                                                 |
+| Area         | What it shows                                                                                                    |
 | ------------ | ---------------------------------------------------------------------------------------------------------------- |
 | Slow Queries | Aggregated patterns from logs or live `system.profile`; History compare on static logs; export JSON/CSV/Markdown |
-| Live Ops     | `currentOp`, COLLSCAN highlights, kill-op, collection `top`                                                      |
+| Live Ops     | `currentOp`, COLLSCAN highlights, kill-op, collection `top`, host CPU/mem + mongod CPU/RSS (FTDC)                |
 | Replication  | Topology, oplog window, lag sparkline, heartbeats, elections                                                     |
 | Indexes      | Inventory, build %, `$indexStats`, jump from a slow query                                                        |
 | Logs         | File tail or rolling `getLog` buffer from a live connection                                                      |

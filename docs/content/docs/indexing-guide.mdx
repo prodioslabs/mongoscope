@@ -5,7 +5,7 @@ description: How aggregation pipelines and compound indexes use MongoDB indexes,
 
 Indexes help MongoDB locate matching documents without scanning a whole collection. Whether a query or aggregation uses them depends on pipeline shape, predicate form, and index key order. This page is a concept guide for any MongoDB deployment. For equality / sort / range layout, see [Optimizing MongoDB Compound Indexes](https://emptysqua.re/blog/optimizing-mongodb-compound-indexes/).
 
-In MongoScope, the [Slow Queries](/docs/slow-queries) tab shows a plan column and examined / returned ratios from profile or log samples. The [Indexes](/docs/indexes) tab lists inventory and `$indexStats` ops / since for the connected node. Neither surface warns about every pattern below; confirm with `explain` and `$indexStats` in mongosh.
+In MongoScope, the [Slow Queries](/docs/slow-queries) tab shows a plan column and examined / returned ratios from profile or log samples. The [Indexes](/docs/indexes) tab lists inventory and `$indexStats` ops / since for the connected node. Neither tab covers every pattern below; confirm with `explain` and `$indexStats` in mongosh.
 
 ## Pipelines run left to right
 
@@ -165,7 +165,7 @@ Read at least:
 - `nReturned` — documents returned
 - Stage names such as `IXSCAN`, `COLLSCAN`, `FETCH`, `SORT`
 
-A healthy selective plan often keeps examined counts close to `nReturned` and shows `IXSCAN` without a blocking `SORT` when the index covers the sort. A `COLLSCAN` or examined ≫ returned ratio is a signal to reshape the query or the index. MongoScope’s Slow Queries plan and examined / returned columns surface the same ideas from logged or profiled samples; re-check the live plan in mongosh when you change indexes.
+A healthy selective plan often keeps examined counts close to `nReturned` and shows `IXSCAN` without a blocking `SORT` when the index covers the sort. A `COLLSCAN` or examined ≫ returned ratio is a signal to reshape the query or the index. MongoScope’s Slow Queries plan and examined / returned columns show the same signals from logged or profiled samples; re-check the live plan in mongosh when you change indexes.
 
 ## Reading `$indexStats`
 
@@ -185,4 +185,4 @@ TTL deletions, chunk splits, and migrations do **not** increment `ops`. A TTL in
 4. Watch latency and `explain` plans under real traffic. If nothing regresses, drop the index. If something does, `unhideIndex` restores it without a rebuild.
 5. Hiding or unhiding an index resets that index’s `$indexStats` when the hidden state actually changes.
 
-Unused indexes cost RAM, disk, and write amplification. Removing them is still a reversible experiment when you hide first and verify afterward.
+Unused indexes cost RAM, disk, and write amplification. Hide first, verify under traffic, then drop.

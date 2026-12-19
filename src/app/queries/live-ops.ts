@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import type { HostMetricSample } from '../../host-metrics'
 import {
   buildCollectionTopRows,
   fetchLiveOpsSnapshot,
@@ -8,6 +9,7 @@ import {
 import { liveConnectionManager } from '../../live-connection'
 import { useLiveConnection } from '../stores/live-connection'
 import { useSession } from '../stores/session'
+import { advanceHostMetricsBaseline, retainOnlyGeneration } from './live-ops-host-baseline'
 
 const liveOpsKeys = {
   all: ['live-ops'] as const,
@@ -16,6 +18,27 @@ const liveOpsKeys = {
 }
 
 const previousTopByGeneration = new Map<number, TopSample>()
+const previousHostSampleByGeneration = new Map<number, HostMetricSample>()
+
+function emptyLiveOpsSnapshot(): LiveOpsSnapshot {
+  return {
+    ops: [],
+    ownOpsOnly: false,
+    lockNote: '',
+    lockWaits: [],
+    connections: null,
+    queuedOps: null,
+    collectionTop: [],
+    collectionTopBaselinePending: true,
+    hostMetrics: null,
+    errors: {
+      currentOp: null,
+      serverStatus: null,
+      top: null,
+      hostMetrics: null,
+    },
+  }
+}
 
 export function useLiveOpsSnapshot(enabled: boolean) {
   const connectionId = useLiveConnection((s) => s.connectionId)
@@ -40,7 +63,7 @@ export function useLiveOpsSnapshot(enabled: boolean) {
         throw new Error('Not connected')
       }
 
-      const { snapshot, topSample } = await fetchLiveOpsSnapshot(client)
+      const { snapshot, topSample, hostMetricSample } = await fetchLiveOpsSnapshot(client)
 
       const snapshotAfter = liveConnectionManager.getSnapshot()
       if (
@@ -48,21 +71,7 @@ export function useLiveOpsSnapshot(enabled: boolean) {
         snapshotAfter.status !== 'connected' ||
         liveConnectionManager.getActiveClient() == null
       ) {
-        return {
-          ops: [],
-          ownOpsOnly: false,
-          lockNote: '',
-          lockWaits: [],
-          connections: null,
-          queuedOps: null,
-          collectionTop: [],
-          collectionTopBaselinePending: true,
-          errors: {
-            currentOp: null,
-            serverStatus: null,
-            top: null,
-          },
-        }
+        return emptyLiveOpsSnapshot()
       }
 
       let collectionTop = snapshot.collectionTop
@@ -73,18 +82,21 @@ export function useLiveOpsSnapshot(enabled: boolean) {
         collectionTop = topResult.rows
         collectionTopBaselinePending = topResult.isBaseline
         previousTopByGeneration.set(generationAtStart, topResult.sample)
-        // Drop other generations to avoid unbounded growth across reconnects.
-        for (const key of previousTopByGeneration.keys()) {
-          if (key !== generationAtStart) {
-            previousTopByGeneration.delete(key)
-          }
-        }
+        retainOnlyGeneration(previousTopByGeneration, generationAtStart)
       }
+
+      const hostMetrics =
+        advanceHostMetricsBaseline(
+          previousHostSampleByGeneration,
+          generationAtStart,
+          hostMetricSample,
+        ) ?? snapshot.hostMetrics
 
       return {
         ...snapshot,
         collectionTop,
         collectionTopBaselinePending,
+        hostMetrics,
       }
     },
   })

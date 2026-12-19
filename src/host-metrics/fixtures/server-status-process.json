@@ -1,0 +1,24 @@
+{
+  "version": "7.0.31",
+  "process": "mongod",
+  "uptime": 1893,
+  "uptimeMillis": 1892322,
+  "extra_info": {
+    "note": "fields vary by platform",
+    "user_time_us": 7709521,
+    "system_time_us": 2654114,
+    "maximum_resident_set_kb": 310892,
+    "threads": 71
+  },
+  "mem": {
+    "bits": 64,
+    "resident": 185,
+    "virtual": 999,
+    "supported": true
+  },
+  "connections": {
+    "current": 12,
+    "available": 838848,
+    "active": 3
+  }
+}

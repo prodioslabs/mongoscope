@@ -1,5 +1,11 @@
 import { TextAttributes } from '@opentui/core'
 import type { ReactNode } from 'react'
+import {
+  formatCpuPercent,
+  formatHostMemory,
+  formatProcessRssMb,
+  type HostMetricsView,
+} from '../../../../host-metrics'
 import type {
   ConnectionStats,
   LiveOpsPanelError,
@@ -15,16 +21,20 @@ type LiveOpsSidebarProps = {
   connections: ConnectionStats | null
   queuedOps: QueuedOpsStats | null
   lockWaits: LockWaitCount[]
+  hostMetrics: HostMetricsView | null
   serverStatusError: LiveOpsPanelError | null
   currentOpError: LiveOpsPanelError | null
+  hostMetricsError: LiveOpsPanelError | null
 }
 
 export function LiveOpsSidebar({
   connections,
   queuedOps,
   lockWaits,
+  hostMetrics,
   serverStatusError,
   currentOpError,
+  hostMetricsError,
 }: LiveOpsSidebarProps) {
   const theme = useTheme((s) => s.theme)
 
@@ -53,11 +63,15 @@ export function LiveOpsSidebar({
         )}
       </SidebarBox>
 
+      <SidebarBox title="host">
+        <HostMetricsCard hostMetrics={hostMetrics} error={hostMetricsError} />
+      </SidebarBox>
+
       <SidebarBox title="lock waits">
         {currentOpError != null ? (
           <text content={displayText(currentOpError.message)} fg={theme.error} />
         ) : lockWaits.length === 0 ? (
-          <text content="none" fg={theme.textMuted} />
+          <text content={displayText('none')} fg={theme.textMuted} />
         ) : (
           lockWaits.slice(0, 6).map(function renderLockWait(entry) {
             return (
@@ -71,6 +85,41 @@ export function LiveOpsSidebar({
         )}
       </SidebarBox>
     </box>
+  )
+}
+
+type HostMetricsCardProps = {
+  hostMetrics: HostMetricsView | null
+  error: LiveOpsPanelError | null
+}
+
+function HostMetricsCard({ hostMetrics, error }: HostMetricsCardProps) {
+  const theme = useTheme((s) => s.theme)
+
+  if (hostMetrics == null) {
+    if (error != null) {
+      return <text content={displayText(error.message)} fg={theme.error} />
+    }
+    return <text content={displayText('unavailable')} fg={theme.textMuted} />
+  }
+
+  return (
+    <>
+      {error != null ? (
+        <text content={displayText(error.message)} fg={theme.error} />
+      ) : null}
+      {hostMetrics.baselinePending ? (
+        <text content={displayText('waiting for first sample…')} fg={theme.textMuted} />
+      ) : (
+        <>
+          <StatLine label="cpu" value={formatCpuPercent(hostMetrics.hostCpuPercent)} />
+          <StatLine label="mem used" value={formatHostMemory(hostMetrics.hostMemoryUsedBytes)} />
+          <StatLine label="mem avail" value={formatHostMemory(hostMetrics.hostMemoryAvailableBytes)} />
+          <StatLine label="mongod cpu" value={formatCpuPercent(hostMetrics.processCpuPercent)} />
+          <StatLine label="mongod rss" value={formatProcessRssMb(hostMetrics.processResidentMb)} />
+        </>
+      )}
+    </>
   )
 }
 

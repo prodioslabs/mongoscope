@@ -1,17 +1,17 @@
 ---
 title: Introduction
-description: Orient yourself to MongoScope — a terminal UI for MongoDB slow queries, live ops, replication, indexes, and logs
+description: Terminal UI for MongoDB slow queries, live ops, replication, indexes, and logs
 ---
 
-MongoScope is a terminal UI for inspecting MongoDB slow queries, live operations, replication, indexes, and logs. Use it when you need a local TTY workflow against log files, `system.profile`, or a live connection — not a browser dashboard.
+MongoScope is a terminal UI for inspecting MongoDB slow queries, live operations, replication, indexes, and logs. Use it for a local TTY workflow against log files, `system.profile`, or a live connection, not a browser dashboard.
 
 It is built with [Bun](https://bun.sh) and [OpenTUI](https://github.com/anomalyco/opentui).
 
 ## Who this is for
 
-- Operators and developers who already work in a terminal
+- Operators and developers who work in a terminal
 - People debugging slow queries from MongoDB log files or a live profile
-- Teams that need a quick view of `currentOp`, replica-set health, indexes, or recent server logs
+- People checking `currentOp`, replica-set health, indexes, or recent server logs
 
 ## What you can do
 
@@ -20,7 +20,7 @@ Dashboard tabs (`1`–`5`, or Tab / Shift+Tab):
 | Tab | Job |
 | --- | --- |
 | Slow Queries | Aggregate patterns from a log file or live `system.profile`; History (early vs late) on static logs |
-| Live Ops | Watch `currentOp`, collection top, and kill an operation |
+| Live Ops | Watch `currentOp`, collection top, host metrics, and kill an operation |
 | Replication | Inspect topology, oplog window, lag, heartbeats, and elections |
 | Indexes | Inventory indexes, builds, and suggested keys from Slow Queries |
 | Logs | Tail a log file or poll the server `getLog` buffer |

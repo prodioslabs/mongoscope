@@ -1,14 +1,15 @@
 ---
 title: Live Ops
-description: Watch currentOp, collection top, and kill an operation on a live connection
+description: Watch currentOp, collection top, host metrics, and kill an operation on a live connection
 ---
 
-Use Live Ops to inspect active and queued operations and collection activity on a connected MongoDB.
+Use Live Ops for active and queued operations, collection activity, and host/process metrics on a connected MongoDB.
 
 ## Prerequisites
 
 - A selected live connection — see [Connections](/docs/connections)
 - Permissions for `currentOp`, `top`, and (for kill) `killOp`
+- For the host card: `clusterMonitor`-class privileges (`serverStatus`, `replSetGetStatus`, and `collStats` on `local.oplog.rs`) so `getDiagnosticData` can run; FTDC must be enabled on the server
 
 ## What the tab shows
 
@@ -18,7 +19,25 @@ While the tab is open and connected, MongoScope polls about every 1 second.
 | ---- | -------- |
 | Operations table | `currentOp` rows (active and queued). The plan column highlights `COLLSCAN` as error severity. |
 | Collection top | Read/write time deltas from consecutive `top` samples (mongotop-style · 1s sample). The first poll is a baseline (“waiting for first sample…”). |
-| Sidebar | Connections, queued ops, lock waits |
+| Sidebar | Connections, queued ops, host, lock waits |
+
+### Host card
+
+The host card shows figures from the **database server** (the mongod or mongos you connected to), not your laptop:
+
+| Metric | Source |
+| ------ | ------ |
+| Host CPU % | `getDiagnosticData` → `systemMetrics.cpu` deltas |
+| Mem used / avail | `systemMetrics.memory` (`MemTotal_kb`, `MemAvailable_kb`) |
+| mongod CPU % | `serverStatus.extra_info` user/system time vs `uptimeMillis` |
+| mongod RSS | `serverStatus.mem.resident` |
+
+Limits:
+
+- CPU and memory field names match Linux FTDC; other OSes may show `unavailable`
+- Needs FTDC enabled (`diagnosticDataCollectionEnabled`); otherwise host fields stay unavailable
+- First poll is a baseline (“waiting for first sample…”); missing counters show `unavailable`, never a fake 0%
+- Raw diagnostic payloads are not logged, stored, or exported (they can include hostnames and paths)
 
 ## Kill an operation
 
@@ -30,6 +49,6 @@ Killing an operation can interrupt in-flight work for that client.
 
 MongoScope runs `killOp` for that `opid`. Rows without a usable `opid` cannot be killed.
 
-## Jump to Slow Queries explain
+## Jump to Slow Queries
 
-Press `e` on a selected operation to open matching Slow Queries detail when a pattern matches. If nothing matches, the jump does nothing useful for that row.
+Press `e` on a selected operation to open matching Slow Queries detail when a pattern matches. If nothing matches, the jump does nothing.
