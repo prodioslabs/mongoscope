@@ -195,7 +195,7 @@ export function IndexesDashboard({ snapshot, isPending }: IndexesDashboardProps)
       if (resolvedDatabase == null) {
         const fallback = availableDatabases[0]!
         showTransientStatus(
-          `database "${pendingJump.database}" not on this connection — showing ${fallback}`,
+          `database "${pendingJump.database}" not on this connection; showing ${fallback}`,
         )
         setPendingJump(null)
         setSelectedDatabase(fallback)
@@ -264,7 +264,7 @@ export function IndexesDashboard({ snapshot, isPending }: IndexesDashboardProps)
 
   useEffect(
     function autoSelectDatabaseWhenNeeded() {
-      // Avoid treating a missing/pending query result as an empty DB list — that
+      // Avoid treating a missing/pending query result as an empty DB list. That
       // clears selection, changes the query key, and loops forever.
       if (snapshot == null || pendingJump != null) {
         return
@@ -631,7 +631,7 @@ export function IndexesDashboard({ snapshot, isPending }: IndexesDashboardProps)
     >
       <box flexDirection="row" justifyContent="space-between" flexShrink={0}>
         <text
-          content="indexes — inventory & usage"
+          content="indexes · inventory & usage"
           fg={theme.text}
           attributes={TextAttributes.BOLD}
         />
@@ -735,7 +735,7 @@ type IndexTableHeaderProps = {
   collection: CollectionIndexes | null
 }
 
-/** Exact match first, then case-insensitive — MongoDB names are case-sensitive but logs often differ in casing. */
+/** Exact match first, then case-insensitive. MongoDB names are case-sensitive but logs often differ in casing. */
 function resolveName(names: readonly string[], wanted: string): string | null {
   if (names.includes(wanted)) {
     return wanted
@@ -799,7 +799,7 @@ function SuggestionBannerView({ banner, indexes, theme }: SuggestionBannerViewPr
         ) : (
           <text
             content={displayText(
-              `no covering index for ${banner.keyLabel} (read-only — create outside MongoScope)`,
+              `no covering index for ${banner.keyLabel} (read-only; create outside MongoScope)`,
             )}
             fg={theme.warning}
             wrapMode="word"

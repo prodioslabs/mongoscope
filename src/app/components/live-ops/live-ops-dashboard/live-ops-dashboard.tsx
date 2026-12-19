@@ -62,7 +62,7 @@ export function LiveOpsDashboard({ snapshot, isPending }: LiveOpsDashboardProps)
     <box flexGrow={1} flexShrink={1} flexDirection="column" paddingLeft={1} paddingRight={1}>
       <box flexDirection="row" justifyContent="space-between" flexShrink={0} paddingBottom={0}>
         <text
-          content="currentOp() — active & queued"
+          content="currentOp() · active & queued"
           fg={theme.text}
           attributes={TextAttributes.BOLD}
         />

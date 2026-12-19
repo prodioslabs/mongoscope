@@ -49,7 +49,7 @@ export function CollectionTop({
       borderStyle="single"
       borderColor={theme.border}
       backgroundColor={theme.backgroundPanel}
-      title=" collection top — read/write time "
+      title=" collection top · read/write time "
       titleColor={theme.textMuted}
       titleAlignment="left"
       paddingLeft={1}

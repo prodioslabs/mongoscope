@@ -81,7 +81,7 @@ export const INDEXES_SHORTCUTS: readonly Shortcut[] = [
   {
     keys: 'i (in SQ)',
     helpLabel:
-      'From Slow Queries details (enter → i): jump here with suggested vs existing index (read-only — create outside MongoScope)',
+      'From Slow Queries details (enter → i): jump here with suggested vs existing index (read-only; create outside MongoScope)',
     bindings: [],
   },
 ]

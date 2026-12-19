@@ -3,7 +3,7 @@ import { TIME_BOUND_ACCEPTED_FORMS } from './types'
 
 const ABSOLUTE_LOCAL_RE = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/
 
-/** Relative: now | now-<n><unit> | end | end-<n><unit> — units s|m|h|d|w lowercase only. */
+/** Relative: now | now-<n><unit> | end | end-<n><unit>. Units s|m|h|d|w lowercase only. */
 const RELATIVE_RE = /^(now|end)(?:-(\d+)([smhdw]))?$/
 
 const UNIT_MS: Record<string, number> = {
@@ -15,7 +15,7 @@ const UNIT_MS: Record<string, number> = {
 }
 
 /**
- * Parse one From/To field. Does not read the clock — absolute times use `zone`
+ * Parse one From/To field. Does not read the clock. Absolute times use `zone`
  * (unless the string carries Z / ±offset). Relative forms stay symbolic until resolve.
  */
 export function parseTimeBoundInput(text: string, zone: TimeZoneMode): ParseTimeBoundResult {
@@ -41,7 +41,7 @@ export function parseTimeBoundInput(text: string, zone: TimeZoneMode): ParseTime
 
   return {
     ok: false,
-    error: `unrecognized time — use ${TIME_BOUND_ACCEPTED_FORMS}`,
+    error: `unrecognized time. Use ${TIME_BOUND_ACCEPTED_FORMS}`,
   }
 }
 
@@ -50,19 +50,19 @@ function tryParseRelative(trimmed: string): ParseTimeBoundResult | null {
   if (/^(now|end)\+/i.test(trimmed)) {
     return {
       ok: false,
-      error: `relative times only support now-<n><unit> or end-<n><unit> (not +) — use ${TIME_BOUND_ACCEPTED_FORMS}`,
+      error: `relative times only support now-<n><unit> or end-<n><unit> (not +). Use ${TIME_BOUND_ACCEPTED_FORMS}`,
     }
   }
   if (/^(now|end)-\d+[A-Z]/.test(trimmed) || /^(now|end)-\d+[My]/.test(trimmed)) {
     return {
       ok: false,
-      error: `units must be lowercase s, m, h, d, or w — use ${TIME_BOUND_ACCEPTED_FORMS}`,
+      error: `units must be lowercase s, m, h, d, or w. Use ${TIME_BOUND_ACCEPTED_FORMS}`,
     }
   }
   if (/^(NOW|END)/.test(trimmed) || /^(now|end)-\d+[SMHDW]/.test(trimmed)) {
     return {
       ok: false,
-      error: `use lowercase now/end and units s|m|h|d|w — use ${TIME_BOUND_ACCEPTED_FORMS}`,
+      error: `use lowercase now/end and units s|m|h|d|w. Use ${TIME_BOUND_ACCEPTED_FORMS}`,
     }
   }
 
@@ -71,7 +71,7 @@ function tryParseRelative(trimmed: string): ParseTimeBoundResult | null {
     if (/^(now|end)/i.test(trimmed)) {
       return {
         ok: false,
-        error: `invalid relative time — use ${TIME_BOUND_ACCEPTED_FORMS}`,
+        error: `invalid relative time. Use ${TIME_BOUND_ACCEPTED_FORMS}`,
       }
     }
     return null
@@ -87,7 +87,7 @@ function tryParseRelative(trimmed: string): ParseTimeBoundResult | null {
     if (!Number.isFinite(amount) || unitMs == null) {
       return {
         ok: false,
-        error: `invalid relative time — use ${TIME_BOUND_ACCEPTED_FORMS}`,
+        error: `invalid relative time. Use ${TIME_BOUND_ACCEPTED_FORMS}`,
       }
     }
     offsetMs = -(amount * unitMs)
@@ -110,7 +110,7 @@ function tryParseIsoWithZone(trimmed: string): ParseTimeBoundResult | null {
   if (!Number.isFinite(ms)) {
     return {
       ok: false,
-      error: `invalid ISO timestamp — use ${TIME_BOUND_ACCEPTED_FORMS}`,
+      error: `invalid ISO timestamp. Use ${TIME_BOUND_ACCEPTED_FORMS}`,
     }
   }
   return { ok: true, bound: { kind: 'absolute', ms } }

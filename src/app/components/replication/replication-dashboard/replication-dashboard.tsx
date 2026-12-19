@@ -141,7 +141,7 @@ function TopologyOplogPanel({
   const narrowTree = dimensions.width < NARROW_WIDTH
 
   return (
-    <PanelShell title={` ${setLabel} — topology `}>
+    <PanelShell title={` ${setLabel} · topology `}>
       <box flexDirection="row" justifyContent="space-between" flexShrink={0}>
         <text content="Replica Set Topology" fg={theme.text} attributes={TextAttributes.BOLD} />
         <text
@@ -439,7 +439,7 @@ function LagTrendPanel({ lagTrend, isPending }: LagTrendPanelProps) {
       : null
 
   return (
-    <PanelShell title={` lag trend — ${titleMember} `}>
+    <PanelShell title={` lag trend · ${titleMember} `}>
       <box flexDirection="row" justifyContent="flex-end" flexShrink={0}>
         <text content="10m" fg={theme.textMuted} />
       </box>

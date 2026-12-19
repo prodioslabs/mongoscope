@@ -55,7 +55,7 @@ type AppScreen = 'welcome' | 'dashboard'
 
 export type AppTab = 'slow-queries' | 'live-ops' | 'replication' | 'indexes' | 'logs'
 
-/** Session-only live connection from CLI flags — never persisted to the keychain. */
+/** Session-only live connection from CLI flags. Never persisted to the keychain. */
 export const CLI_EPHEMERAL_CONNECTION_ID = 'cli-ephemeral'
 
 type DataSourceMode = 'static' | 'live'
@@ -297,7 +297,7 @@ async function runLogParse(
           set({
             parseProgress: null,
             parseDurationMs: null,
-            parseError: 'Permission denied reading this log file — press r to retry with sudo',
+            parseError: 'Permission denied reading this log file. Press r to retry with sudo.',
             ...(keepPreviousView
               ? {}
               : {
@@ -382,7 +382,7 @@ async function runLogParse(
       set({
         parseProgress: null,
         parseDurationMs: null,
-        parseError: 'Permission denied reading this log file — press r to retry with sudo',
+        parseError: 'Permission denied reading this log file. Press r to retry with sudo.',
         ...(keepPreviousView
           ? {}
           : { logStore: null, queryPatterns: null, logTimeRange: null, logTimeRangeMeta: null }),

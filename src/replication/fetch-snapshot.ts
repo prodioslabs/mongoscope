@@ -55,7 +55,7 @@ export async function fetchReplicationSnapshot(
     topology = normalizeReplicationTopology(statusResult.value, null)
     errors.topology = {
       kind: 'unknown',
-      message: 'replica set config unavailable — priority/votes missing',
+      message: 'replica set config unavailable; priority/votes missing',
     }
   } else {
     errors.topology = toTopologyPanelError(

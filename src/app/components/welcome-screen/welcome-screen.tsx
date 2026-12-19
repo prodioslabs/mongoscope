@@ -550,12 +550,12 @@ function listStatusMessage(list: ListLogFilesResult): { content: string; tone: '
     case 'not_found':
       return {
         content:
-          "Directory does not exist — pick a different path or confirm MongoDB's log location on this system",
+          "Directory does not exist. Pick a different path or confirm MongoDB's log location on this system",
         tone: 'error',
       }
     case 'permission_denied':
       return {
-        content: 'Permission denied — cannot read this directory',
+        content: 'Permission denied. Cannot read this directory',
         tone: 'error',
       }
     case 'other':

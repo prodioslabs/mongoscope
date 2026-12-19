@@ -74,7 +74,7 @@ export function formatWelcomeEmptyStateText(checked: WelcomeCheckedDirectory[]):
     '',
     'To find the log path on a self-managed mongod, check systemLog.path in the config file, or run db.adminCommand({ getCmdLineOpts: 1 }) in mongosh.',
     '',
-    'Docker and Atlas do not keep a host log file by default — export or download a log file first, then open it with --log-path.',
+    'Docker and Atlas do not keep a host log file by default. Export or download a log file first, then open it with --log-path.',
   )
 
   return lines.join('\n')

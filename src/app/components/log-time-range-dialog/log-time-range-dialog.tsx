@@ -150,7 +150,7 @@ export function LogTimeRangeDialog({
           const message = err instanceof Error ? err.message : 'could not read coverage'
           setCoverageError(
             /eacces|permission denied/i.test(message)
-              ? 'Permission denied reading the log — reopen from Welcome and retry with sudo'
+              ? 'Permission denied reading the log. Reopen from Welcome and retry with sudo.'
               : message,
           )
         })
@@ -589,7 +589,7 @@ export function LogTimeRangeDialog({
         {error != null ? <text content={displayText(error)} fg={theme.error} /> : null}
         <text content={isPending ? 'updating…' : LOG_TIME_RANGE_DIALOG_HINT} fg={theme.textMuted} />
         <text
-          content={displayText('Range is fixed at apply — it does not slide with the clock.')}
+          content={displayText('Range is fixed at apply. It does not slide with the clock.')}
           fg={theme.textMuted}
         />
       </box>

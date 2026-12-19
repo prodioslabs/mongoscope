@@ -38,13 +38,13 @@ type CurrentOpsTableProps = {
   error: LiveOpsPanelError | null
   ownOpsOnly: boolean
   lockNote: string
-  /** When true, sidebar stacks below the table — reserve extra vertical chrome. */
+  /** When true, sidebar stacks below the table. Reserve extra vertical chrome. */
   stackedLayout?: boolean
 }
 
 const STATUS_CLEAR_MS = 3000
 const EMPTY_OPID = '—'
-/** Stable empty fallback — `?? []` inside a zustand selector re-renders forever. */
+/** Stable empty fallback. `?? []` inside a zustand selector re-renders forever. */
 const EMPTY_STATIC_PATTERNS: QueryPattern[] = []
 const EMPTY_FOOTER_KEYBINDINGS: FooterKeybinding[] = []
 
@@ -287,7 +287,7 @@ export function CurrentOpsTable({
 
         if (profilerPatterns.length === 0 && staticPatterns.length === 0) {
           showTransientStatus(
-            'no slow query patterns yet — parse a log or enable profiling in Slow Queries',
+            'no slow query patterns yet. Parse a log or enable profiling in Slow Queries',
           )
           return
         }
