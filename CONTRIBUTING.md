@@ -1,6 +1,6 @@
 # Contributing to MongoScope
 
-Bug reports, fixes, docs edits, and feature ideas are welcome. This page covers local setup, the checks a pull request must pass, and how releases ship.
+Bug reports, fixes, docs edits, and feature ideas are welcome. Local setup, pull request checks, and how releases ship.
 
 ## Ways to help
 
@@ -10,7 +10,7 @@ Bug reports, fixes, docs edits, and feature ideas are welcome. This page covers 
 | Suggest a feature | [Feature request form](https://github.com/prodioslabs/mongoscope/issues/new?template=feature_request.yml)                                   |
 | First code change | Issues labeled [`good first issue`](https://github.com/prodioslabs/mongoscope/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) |
 | Fix the docs      | MDX pages under `docs/content/docs/`                                                                                                        |
-| Security issue    | Do not open an issue — see [SECURITY.md](./SECURITY.md)                                                                                     |
+| Security issue    | Do not open an issue. See [SECURITY.md](./SECURITY.md)                                                                                      |
 
 For larger changes (new tab, new data source, new dependency), open an issue first so the design can be agreed before you write code.
 
@@ -46,21 +46,21 @@ The TUI needs a real interactive terminal. Piped or non-TTY runs do not render.
 
 ## Project layout
 
-| Path                                                                                  | Contents                                                     |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `src/cli/`                                                                            | Process entry and yargs flags                                |
-| `src/app/`                                                                            | OpenTUI React app: screens, stores, shortcuts, theme, config |
-| `src/app/shortcuts/`                                                                  | Every keybinding, footer hint, and help entry                |
-| `src/parser/`                                                                         | `mongod` JSON log parsing                                    |
-| `src/query-patterns/`                                                                 | Slow-query grouping by shape                                 |
-| `src/connections/`                                                                    | Saved connections and credential storage                     |
-| `src/live-connection/`                                                                | Shared MongoDB client for live tabs                          |
+| Path                                                                                                         | Contents                                                     |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| `src/cli/`                                                                                                   | Process entry and yargs flags                                |
+| `src/app/`                                                                                                   | OpenTUI React app: screens, stores, shortcuts, theme, config |
+| `src/app/shortcuts/`                                                                                         | Every keybinding, footer hint, and help entry                |
+| `src/parser/`                                                                                                | `mongod` JSON log parsing                                    |
+| `src/query-patterns/`                                                                                        | Slow-query grouping by shape                                 |
+| `src/connections/`                                                                                           | Saved connections and credential storage                     |
+| `src/live-connection/`                                                                                       | Shared MongoDB client for live tabs                          |
 | `src/live-ops/`, `src/replication/`, `src/indexes/`, `src/profiler/`, `src/log-tail/`, `src/log-time-range/` | Domain logic for each tab                                    |
-| `src/lib/`                                                                            | Pure helpers shared across domains                           |
-| `docs/`                                                                               | Documentation site (Next.js + Fumadocs)                      |
-| `scripts/`                                                                            | Build, benchmark, and version-pin scripts                    |
-| `install.sh`                                                                          | curl installer                                               |
-| `.circleci/config.yml`                                                                | CI and release pipeline                                      |
+| `src/lib/`                                                                                                   | Pure helpers shared across domains                           |
+| `docs/`                                                                                                      | Documentation site (Next.js + Fumadocs)                      |
+| `scripts/`                                                                                                   | Build, benchmark, and version-pin scripts                    |
+| `install.sh`                                                                                                 | curl installer                                               |
+| `.circleci/config.yml`                                                                                       | CI and release pipeline                                      |
 
 Domain folders never import from `src/app/`. Tests live next to their source as `*.test.ts`. [AGENTS.md](./AGENTS.md) is the full style guide (for people and coding agents alike): folder placement, naming, shortcuts modules, theme tokens, and component conventions.
 
