@@ -39,7 +39,7 @@ export type GetLogPollerOptions = {
 /**
  * Polls `getLog: 'global'`, diffs against the previous window, and appends only
  * new lines into the shared ring buffer. Retention is the server RAM ring
- * (~1024 events) — not a durable on-disk log.
+ * (~1024 events). Not a durable on-disk log.
  */
 export function createGetLogPoller(options: GetLogPollerOptions): GetLogPoller {
   const pollIntervalMs = options.pollIntervalMs ?? GET_LOG_POLL_INTERVAL_MS

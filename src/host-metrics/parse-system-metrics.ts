@@ -8,7 +8,7 @@ export type ParsedSystemMetrics = {
 }
 
 /**
- * Narrow extract from getDiagnosticData — only systemMetrics.cpu / .memory fields.
+ * Narrow extract from getDiagnosticData. Only systemMetrics.cpu / .memory fields.
  * Discards the rest of the document (including hostnames and mount paths).
  */
 export function parseSystemMetricsFromDiagnosticData(result: unknown): ParsedSystemMetrics {

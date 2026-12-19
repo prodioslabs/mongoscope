@@ -20,8 +20,8 @@ const LOCAL_CLIP_TOOLS: ReadonlyArray<{ command: string; args: readonly string[]
  * Copy plain text to the system clipboard.
  *
  * Primary path: OpenTUI OSC 52 (`renderer.copyToClipboardOSC52`). A `true`
- * return only means the sequence was handed to the output path — terminals and
- * multiplexers may still drop it with no acknowledgement.
+ * return only means the sequence was handed to the output path. Terminals and
+ * Multiplexers may still drop it with no acknowledgement.
  *
  * Fallback: spawn a local clipboard tool when OSC 52 is unsupported or the
  * write returns false. Local success is exit-code confirmed; OSC 52 is not.

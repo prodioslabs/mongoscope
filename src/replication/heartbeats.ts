@@ -5,7 +5,7 @@ import type { HeartbeatEdge, HeartbeatsView } from './types'
 
 /**
  * Build heartbeats observed from the member that processed replSetGetStatus.
- * `pingMs` is only present for remote members — this is intentionally not a full matrix.
+ * `pingMs` is only present for remote members. This is intentionally not a full matrix.
  */
 export function normalizeHeartbeats(statusRaw: unknown): HeartbeatsView | null {
   if (statusRaw == null || typeof statusRaw !== 'object') {

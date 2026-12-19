@@ -63,7 +63,7 @@ fi
 
 if [ "$VERSION" = "latest" ]; then
 	printf 'Resolving latest mongoscope release...\n'
-	# Prefer GitHub's latest redirect — avoids API rate limits.
+	# Prefer GitHub's latest redirect. Avoids API rate limits.
 	VERSION=$(
 		curl -fsSLI -o /dev/null -w '%{url_effective}' \
 			"https://github.com/${REPOSITORY}/releases/latest"

@@ -1,6 +1,6 @@
 import { isFileNotFoundError, isFsPermissionDeniedError, isNodeErrnoException } from './node-errno'
 
-/** User-facing write failure text — never pass through raw errno strings. */
+/** User-facing write failure text. Never pass through raw errno strings. */
 export function mapWriteError(error: unknown): string {
   if (isFsPermissionDeniedError(error)) {
     return 'permission denied'

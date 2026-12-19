@@ -115,7 +115,7 @@ describe('buildQueryPatternStore', () => {
         nreturned: 1,
         planSummary: 'IXSCAN { email: 1 }',
       }),
-      // different msg id — ignored
+      // different msg id. Ignored
       slowLine({
         date: '2026-04-08T10:15:00.000Z',
         ns: 'govdb.applications',

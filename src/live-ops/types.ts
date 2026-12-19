@@ -7,7 +7,7 @@ export type CurrentOpRow = {
   opid: string
   namespace: string
   op: string
-  /** Normalized plan label — `COLLSCAN`, `IXSCAN`, `IXSCAN+SORT`, or `n/a`. */
+  /** Normalized plan label. `COLLSCAN`, `IXSCAN`, `IXSCAN+SORT`, or `n/a`. */
   plan: string
   runningMs: number
   lock: string
@@ -32,7 +32,7 @@ export type QueuedOpsStats = {
   writers: number | null
 }
 
-/** Interval activity for one namespace — milliseconds only. */
+/** Interval activity for one namespace. Milliseconds only. */
 export type CollectionTopRow = {
   namespace: string
   readMs: number

@@ -47,7 +47,7 @@ type FileIdentity = {
 
 /**
  * Polls a log file for new bytes, seeds a trailing window, and maintains a ring buffer.
- * Does not call flushCarry on poll ticks — incomplete trailing lines stay in carry.
+ * Does not call flushCarry on poll ticks. Incomplete trailing lines stay in carry.
  */
 export function createLogTailer(options: LogTailerOptions): LogTailer {
   const path = options.path

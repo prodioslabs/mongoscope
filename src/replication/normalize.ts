@@ -69,7 +69,7 @@ export function memberStatusSeverity({
   if (SUCCESS_STATES.has(state)) {
     return 'success'
   }
-  // Reachable but unfamiliar state — treat cautiously.
+  // Reachable but unfamiliar state. Treat cautiously.
   return 'warning'
 }
 

@@ -14,7 +14,7 @@ export type ResolveTimeRangeInput = {
   toText: string
   zone: TimeZoneMode
   anchor: TimeRangeAnchor
-  /** Injected wall clock — never Date.now() inside this module. */
+  /** Injected wall clock. Never Date.now() inside this module. */
   nowMs: number
   /** Newest timestamp in the log file. */
   endMs: number

@@ -71,7 +71,7 @@ describe('createLogTailer', () => {
     expect(beforeStop).toEqual(['a', 'b'])
 
     // stop clears the interval but domain ring is owned by the tailer instance;
-    // session store will retain snapshot — here verify stop does not clear ring.
+    // session store will retain snapshot. Here verify stop does not clear ring.
     tailer.stop()
     expect(tailer.getSnapshot().lines.map((entry) => entry.msg)).toEqual(['a', 'b'])
   })

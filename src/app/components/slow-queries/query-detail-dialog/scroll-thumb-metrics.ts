@@ -1,5 +1,5 @@
 export type ScrollThumbMetrics = {
-  /** False when content fits the viewport — no indicator (matches OpenTUI ScrollBar / welcome-screen). */
+  /** False when content fits the viewport. No indicator (matches OpenTUI ScrollBar / welcome-screen). */
   visible: boolean
   /** Track height used for thumbSize/thumbOffset (usually the viewport row count). */
   trackRows: number

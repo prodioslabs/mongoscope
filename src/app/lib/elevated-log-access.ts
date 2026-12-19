@@ -60,7 +60,7 @@ export function elevatedFailureMessage(kind: ElevatedFailureKind): string {
 
 /**
  * Absolute paths only; reject any `..` segment before normalize/spawn.
- * Does not resolve symlinks — callers pass the path the user selected.
+ * Does not resolve symlinks. Callers pass the path the user selected.
  */
 export function validateElevatedPath(path: string): ElevatedResult<string> {
   if (path === '' || path.includes('\0')) {
@@ -92,7 +92,7 @@ function markDirectorySessionElevated(dir: string): void {
   sessionElevatedDirectories.add(validated.value)
 }
 
-/** Test helper — clears Welcome-session elevate approvals. */
+/** Test helper. Clears Welcome-session elevate approvals. */
 export function clearSessionElevatedDirectories(): void {
   sessionElevatedDirectories.clear()
 }
@@ -112,7 +112,7 @@ type RunElevatedCommandOptions = {
 
 /**
  * Suspend the TUI, run `sudo -- <argv…>` with inherited stdin/stderr (password prompt),
- * pipe stdout, then always resume — including cancel / timeout / error.
+ * pipe stdout, then always resume. Including cancel / timeout / error.
  */
 export async function runElevatedCommand(
   options: RunElevatedCommandOptions,

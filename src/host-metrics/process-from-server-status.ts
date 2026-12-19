@@ -8,7 +8,7 @@ export type ParsedProcessMetrics = {
 }
 
 /**
- * Narrow extract from serverStatus — extra_info CPU times, uptimeMillis, mem.resident.
+ * Narrow extract from serverStatus. Uses extra_info CPU times, uptimeMillis, mem.resident.
  */
 export function parseProcessMetricsFromServerStatus(result: unknown): ParsedProcessMetrics {
   if (!isRecord(result)) {

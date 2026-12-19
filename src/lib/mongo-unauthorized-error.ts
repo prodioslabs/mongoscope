@@ -2,7 +2,7 @@ import { asDriverErrorLike } from './driver-error'
 
 /**
  * Detect unauthorized / privilege failures from MongoDB driver errors.
- * Never includes connection strings — callers should already avoid logging raw errors.
+ * Never includes connection strings. Callers should already avoid logging raw errors.
  */
 export function isUnauthorizedError(error: unknown): boolean {
   const record = asDriverErrorLike(error)
