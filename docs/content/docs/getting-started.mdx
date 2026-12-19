@@ -25,9 +25,11 @@ mongoscope
    - Windows: no packaged default folder is listed; use `--log-dir` or `--log-path`, or the log folder inside the MongoDB install directory (see `systemLog.path` in `mongod.cfg`).
 3. Press Enter to parse the most recent lines and open the dashboard.
 
-If no listed folder has a MongoDB-like log, Welcome shows a muted empty state with the absolute paths checked, how to pass `--log-path` / `--log-dir` (or run from the log’s folder), how to find `systemLog.path` / `getCmdLineOpts`, and that Docker and Atlas users need to export a file first.
+Welcome lists files in those folders only. It does not search subfolders. A name matches when it ends in `.log` or starts with `mongod.log` or `mongos.log`, including rotated names such as `mongod.log.1` and `mongod.log.1.gz`. Files are sorted newest first. Gzip files are decompressed on read to a temporary file, with a 128 MiB decompressed size limit. bzip2, zstd, and xz are listed when the name matches, but they are not decompressed.
 
-Only the tail of the file is read, so large production logs open quickly. Default tab: **Slow Queries** with a static (log-derived) source.
+If no listed folder has a MongoDB-like log, Welcome shows a muted empty state with the absolute paths checked, how to pass `--log-path` / `--log-dir` (or run from the log’s folder), that folders are not searched recursively, how to find `systemLog.path` / `getCmdLineOpts`, and that Docker and Atlas users need to export a file first.
+
+Plain logs: only the tail is read (up to 128 MiB), so large production logs open quickly. Gzip logs are fully decompressed to a temporary file first; if the decompressed size exceeds 128 MiB, the open fails. Default tab: **Slow Queries** with a static (log-derived) source.
 
 Expected result: the dashboard with tabs Slow Queries · Live Ops · Replication · Indexes · Logs.
 
@@ -109,7 +111,7 @@ Confirm dialog (exact copy):
 - `The app itself will not run as root.`
 - Prompt: `enter confirm · esc cancel` (while waiting: `waiting for sudo…`)
 
-Confirming suspends the TUI briefly, runs `sudo -- ls …` or `sudo -- tail …` with an interactive password prompt, then resumes. Approval is **session-scoped per directory**: after a successful elevate for that directory, further list/read retries in the same process skip the confirm dialog (`sudo` may still prompt if the OS credential cache expired).
+Confirming suspends the TUI briefly and resumes after an interactive password prompt. Listing runs `sudo -- ls …`. A plain log read runs `sudo -- head …` then `sudo -- tail …`. A gzip log read runs `sudo -- head …` then `sudo -- cat …` because gzip cannot be tailed. Approval is **session-scoped per directory**: after a successful elevate for that directory, further list/read retries in the same process skip the confirm dialog (`sudo` may still prompt if the OS credential cache expired).
 
 Elevation applies only to Welcome’s log-directory listing and log-file read path. Live connect, credential storage, kill-op, profiler, and config do **not** request elevation.
 

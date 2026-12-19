@@ -27,16 +27,16 @@ bun start --help
 
 ## Flags
 
-| Flag | Required | Default | Description |
-| ---- | -------- | ------- | ----------- |
-| `--log-dir` | No | `.` (current directory) | Extra directory listed on Welcome alongside platform log folders (Linux `/var/log/mongodb` when present; macOS Homebrew `$(brew --prefix)/var/log/mongodb` when present, and `/var/log/mongodb` on macOS when that directory exists) |
-| `--log-path` | No | — | Parse this MongoDB log file on startup and skip Welcome. Must be an existing file; invalid paths exit `1`. |
-| `--uri` | No | — | Ephemeral live connect for this session (**not** saved to the credential store) |
-| `--host` | With discrete flags | — | Host for a built URI |
-| `--port` | No | `27017` when building a URI | Port for a built URI |
-| `--username` | No | — | Username for a built URI |
-| `--password` | No | — | Password for a built URI (requires `--username`) |
-| `--auth-db` | No | — | `authSource` for a built URI |
+| Flag         | Required            | Default                     | Description                                                                                                                                                                                                                                                                                                       |
+| ------------ | ------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--log-dir`  | No                  | `.` (current directory)     | Extra directory listed on Welcome alongside platform log folders (Linux `/var/log/mongodb` when present; macOS Homebrew `$(brew --prefix)/var/log/mongodb` when present, and `/var/log/mongodb` on macOS when that directory exists). Only matching files in that folder are listed; subfolders are not searched. |
+| `--log-path` | No                  | —                           | Parse this MongoDB log file on startup and skip Welcome. Must be an existing file; invalid paths exit `1`. Gzip files are decompressed on read to a temporary file (128 MiB decompressed limit).                                                                                                                  |
+| `--uri`      | No                  | —                           | Ephemeral live connect for this session (**not** saved to the credential store)                                                                                                                                                                                                                                   |
+| `--host`     | With discrete flags | —                           | Host for a built URI                                                                                                                                                                                                                                                                                              |
+| `--port`     | No                  | `27017` when building a URI | Port for a built URI                                                                                                                                                                                                                                                                                              |
+| `--username` | No                  | —                           | Username for a built URI                                                                                                                                                                                                                                                                                          |
+| `--password` | No                  | —                           | Password for a built URI (requires `--username`)                                                                                                                                                                                                                                                                  |
+| `--auth-db`  | No                  | —                           | `authSource` for a built URI                                                                                                                                                                                                                                                                                      |
 
 ### Mutual exclusion
 

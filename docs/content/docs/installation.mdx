@@ -31,6 +31,8 @@ curl -fsSL https://raw.githubusercontent.com/prodioslabs/mongoscope/main/install
 mongoscope --version
 ```
 
+Then run `mongoscope` from any folder. Welcome lists matching log files in the platform folders and in the current directory (or `--log-dir`). It does not search subfolders. Gzip logs are decompressed on read to a temporary file (128 MiB decompressed limit). See [Getting started](/docs/getting-started).
+
 The script detects OS and architecture (`linux` / `darwin` × `amd64` / `arm64`), downloads the matching archive from the latest GitHub Release, verifies it against `checksums.txt`, and installs to `$PREFIX/bin/mongoscope`. It does not modify your shell `PATH`; if `$PREFIX/bin` is missing from `PATH`, the installer prints a warning.
 
 | Platform | Default `$PREFIX` | Default binary path         |

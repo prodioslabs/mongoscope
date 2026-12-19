@@ -24,7 +24,7 @@ Redact connection strings, passwords, hostnames, and real log content. Maintaine
 | Area               | Why it matters                                                                                              |
 | ------------------ | ----------------------------------------------------------------------------------------------------------- |
 | Credential storage | Saved connection secrets go to the OS keychain (`Bun.secrets`), or plaintext in `config.json` as a fallback |
-| sudo elevation     | Welcome can run short-lived `sudo -- ls` / `sudo -- tail` to read root-owned logs                           |
+| sudo elevation     | Welcome can run short-lived `sudo -- ls` / `sudo -- tail` / `sudo -- cat` (gzip) to read root-owned logs    |
 | Server writes      | Live Ops kill-op (`killOp`) and Slow Queries profiler enable (`profile: 1` + `slowms`)                      |
 | Installer          | `install.sh` downloads release archives and verifies them against `checksums.txt`                           |
 | Exports            | Slow Queries export writes query shapes and values to local files                                           |

@@ -51,12 +51,12 @@ Connections land in your OS keychain (`Bun.secrets`) when available, otherwise p
 ## Quick start
 
 1. Run `mongoscope` in a real interactive terminal (do not pipe stdout).
-2. On the Welcome screen, pick a log from a detected platform folder (Linux packages: `/var/log/mongodb`; macOS Homebrew when present: `$(brew --prefix)/var/log/mongodb`, and `/var/log/mongodb` when that directory exists) or from `--log-dir` (default: current directory).
+2. On the Welcome screen, pick a log from a detected platform folder (Linux packages: `/var/log/mongodb`; macOS Homebrew when present: `$(brew --prefix)/var/log/mongodb`, and `/var/log/mongodb` when that directory exists) or from `--log-dir` (default: current directory). Welcome lists matching files in those folders only — it does not search subfolders. A name matches when it ends in `.log` or starts with `mongod.log` or `mongos.log`, including rotated names such as `mongod.log.1` and `mongod.log.1.gz`. Gzip files are decompressed on read to a temporary file (128 MiB decompressed limit). bzip2, zstd, and xz are listed when the name matches, but they are not decompressed.
 3. Press `Enter`. MongoScope parses the last 100k lines and opens the dashboard on **Slow Queries**.
 
 For live tabs, press `2` (Live Ops) and fill in the inline add form, use `Ctrl+K` → Manage connections, or start with `mongoscope --uri mongodb://localhost:27017` for a session-only connect. See [Connections](https://mongoscope.prodioslabs.in/docs/connections).
 
-If a listed log directory is root-owned (common for Linux `/var/log/mongodb`), Welcome offers **retry with sudo** (`r`): a short-lived `sudo ls` / `sudo tail`, while the app itself never runs as root. See [Permissions and elevated access](https://mongoscope.prodioslabs.in/docs/getting-started#permissions-and-elevated-access).
+If a listed log directory is root-owned (common for Linux `/var/log/mongodb`), Welcome offers **retry with sudo** (`r`): a short-lived `sudo ls` / `sudo tail` (gzip uses `sudo cat` so the compressed file is copied in full), while the app itself never runs as root. See [Permissions and elevated access](https://mongoscope.prodioslabs.in/docs/getting-started#permissions-and-elevated-access).
 
 | Key                       | Action                                                                     |
 | ------------------------- | -------------------------------------------------------------------------- |
@@ -91,13 +91,13 @@ The installer downloads the matching archive from GitHub Releases, verifies `che
 mongoscope --help
 ```
 
-| Flag                                                        | Status                                                                                                |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `-h`, `--help` / `-v`, `--version`                          | Print and exit immediately (`package.json` in dev; `MONGOSCOPE_EMBEDDED_VERSION` in release binaries) |
-| `--log-dir`                                                 | Extra directory listed on Welcome alongside platform log folders (default: current directory)         |
-| `--log-path`                                                | Parse this MongoDB log file on startup and skip Welcome (must be an existing file)                    |
-| `--uri`                                                     | Ephemeral live connect for this session (not saved to keychain)                                       |
-| `--host`, `--port`, `--username`, `--password`, `--auth-db` | Build a URI and ephemeral-connect (do not combine with `--uri`; default port 27017)                   |
+| Flag                                                        | Status                                                                                                                                 |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `-h`, `--help` / `-v`, `--version`                          | Print and exit immediately (`package.json` in dev; `MONGOSCOPE_EMBEDDED_VERSION` in release binaries)                                  |
+| `--log-dir`                                                 | Extra directory listed on Welcome alongside platform log folders (default: current directory; not searched recursively)                |
+| `--log-path`                                                | Parse this MongoDB log file on startup and skip Welcome (must be an existing file; gzip is decompressed to a temp file, 128 MiB limit) |
+| `--uri`                                                     | Ephemeral live connect for this session (not saved to keychain)                                                                        |
+| `--host`, `--port`, `--username`, `--password`, `--auth-db` | Build a URI and ephemeral-connect (do not combine with `--uri`; default port 27017)                                                    |
 
 ## Contributing
 
