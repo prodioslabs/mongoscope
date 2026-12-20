@@ -15,7 +15,7 @@ export const DEFAULT_CONNECT_TIMEOUT_MS = 8000
  * mongodb@7 pulls a bson build that hits Bun's unimplemented
  * `v8.isBuildingSnapshot` at import time (Bun 1.3.x).
  *
- * Note: bson `Document` is `{ [key: string]: any }` — we keep the public seam on
+ * Note: bson `Document` is `{ [key: string]: any }`. We keep the public seam on
  * `Record<string, unknown>` / `unknown` and only bridge at the adapter edge.
  */
 type AggregateCursorLike = {

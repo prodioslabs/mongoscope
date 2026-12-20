@@ -31,8 +31,8 @@ export function Hero() {
             <span className="text-(--home-accent-ink)">right in your terminal.</span>
           </h1>
           <p className="mb-7 max-w-[34em] text-[1.0625rem] text-pretty text-fd-muted-foreground">
-            Find slow queries, watch live operations, check replication lag, audit indexes and tail
-            logs — one keyboard-driven TUI. No browser, no agent.
+            Find slow queries, watch live operations, check replication lag, audit indexes, and tail
+            logs in one keyboard-driven TUI. The TUI needs no browser and no agent.
           </p>
 
           <div className="flex min-w-0 items-center gap-2.5 rounded-xl border border-fd-border bg-tui-card py-2.5 pr-2.5 pl-3.5 text-[0.8125rem]">

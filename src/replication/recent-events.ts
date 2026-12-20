@@ -9,7 +9,7 @@ const RECENT_EVENTS_LIMIT = 12
 
 /**
  * Parse getLog:'global' output into recent replication-related events.
- * Retention is whatever the server RAM ring still holds — never promise a time window.
+ * Retention is whatever the server RAM ring still holds. Never promise a time window.
  */
 export function normalizeRecentReplicationEvents(
   getLogRaw: unknown,

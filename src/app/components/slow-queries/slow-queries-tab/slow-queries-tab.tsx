@@ -420,7 +420,7 @@ function StaticSlowQueriesPanel() {
           return
         }
         if (parseProgress != null) {
-          showTransientStatus('still loading — cannot export')
+          showTransientStatus('still loading; cannot export')
           return
         }
         if (parseError != null) {
@@ -623,13 +623,15 @@ function StaticSlowQueriesPanel() {
       {content == null ? (
         <box flexGrow={1} flexShrink={1} paddingLeft={1}>
           <text
-            content={
+            content={displayText(
               parseProgress != null
                 ? 'parsing log…'
                 : logTimeRangeMeta?.emptyMatch
                   ? 'no lines in this range (see status)'
-                  : 'no slow queries'
-            }
+                  : logStore != null
+                    ? `no slow queries (read ${logStore.rowCount} lines)`
+                    : 'no slow queries',
+            )}
             fg={theme.textMuted}
           />
         </box>
@@ -696,7 +698,7 @@ function StaticSlowQueriesPanel() {
             setExportDialogOpen(false)
             setExportDocument(null)
             showTransientStatus(
-              `wrote ${absolutePath} (on the machine running mongoscope — matters over SSH)`,
+              `wrote ${absolutePath} (on the machine running mongoscope; this matters over SSH)`,
             )
           }}
           onCancel={function onStaticExportCancel() {
@@ -1064,7 +1066,7 @@ function LiveSlowQueriesDashboard({ snapshot, isPending }: LiveSlowQueriesDashbo
           return
         }
         if (isPendingRef.current && snapshotRef.current == null) {
-          showTransientStatus('still loading — cannot export')
+          showTransientStatus('still loading; cannot export')
           return
         }
         const currentSnapshot = snapshotRef.current
@@ -1178,7 +1180,7 @@ function LiveSlowQueriesDashboard({ snapshot, isPending }: LiveSlowQueriesDashbo
             name: 'log-time-range.open',
             run() {
               showTransientStatus(
-                `time range applies to static logs — press ${SLOW_QUERIES_TOGGLE_SOURCE_KEYS} for Static`,
+                `time range applies to static logs; press ${SLOW_QUERIES_TOGGLE_SOURCE_KEYS} for Static`,
               )
             },
           },
@@ -1236,7 +1238,7 @@ function LiveSlowQueriesDashboard({ snapshot, isPending }: LiveSlowQueriesDashbo
         ))}
         {canEnable && patterns.length === 0 ? (
           <text
-            content="profiler off — press e to enable (writes profiling config)"
+            content="profiler off; press e to enable (writes profiling config)"
             fg={theme.warning}
           />
         ) : null}
@@ -1271,7 +1273,7 @@ function LiveSlowQueriesDashboard({ snapshot, isPending }: LiveSlowQueriesDashbo
               isPending && snapshot == null
                 ? 'loading profiler…'
                 : canEnable
-                  ? 'no profiled operations yet — press e to enable'
+                  ? 'no profiled operations yet; press e to enable'
                   : 'no slow queries in system.profile'
             }
             fg={theme.textMuted}
@@ -1337,7 +1339,7 @@ function LiveSlowQueriesDashboard({ snapshot, isPending }: LiveSlowQueriesDashbo
             setExportDialogOpen(false)
             setExportDocument(null)
             showTransientStatus(
-              `wrote ${absolutePath} (on the machine running mongoscope — matters over SSH)`,
+              `wrote ${absolutePath} (on the machine running mongoscope; this matters over SSH)`,
             )
           }}
           onCancel={function onLiveExportCancel() {

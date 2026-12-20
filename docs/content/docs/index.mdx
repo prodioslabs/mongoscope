@@ -3,7 +3,7 @@ title: Introduction
 description: Terminal UI for MongoDB slow queries, live ops, replication, indexes, and logs
 ---
 
-MongoScope is a terminal UI for inspecting MongoDB slow queries, live operations, replication, indexes, and logs. Use it for a local TTY workflow against log files, `system.profile`, or a live connection, not a browser dashboard.
+MongoScope is a terminal UI for inspecting MongoDB slow queries, live operations, replication, indexes, and logs. Use it in a local TTY against log files, `system.profile`, or a live connection.
 
 It is built with [Bun](https://bun.sh) and [OpenTUI](https://github.com/anomalyco/opentui).
 
@@ -17,25 +17,25 @@ It is built with [Bun](https://bun.sh) and [OpenTUI](https://github.com/anomalyc
 
 Dashboard tabs (`1`–`5`, or Tab / Shift+Tab):
 
-| Tab | Job |
-| --- | --- |
+| Tab          | Job                                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------- |
 | Slow Queries | Aggregate patterns from a log file or live `system.profile`; History (early vs late) on static logs |
-| Live Ops | Watch `currentOp`, collection top, host metrics, and kill an operation |
-| Replication | Inspect topology, oplog window, lag, heartbeats, and elections |
-| Indexes | Inventory indexes, builds, and suggested keys from Slow Queries |
-| Logs | Tail a log file or poll the server `getLog` buffer |
+| Live Ops     | Watch `currentOp`, collection top, host metrics, and kill an operation                              |
+| Replication  | Inspect topology, oplog window, lag, heartbeats, and elections                                      |
+| Indexes      | Inventory indexes, builds, and suggested keys from Slow Queries                                     |
+| Logs         | Tail a log file or poll the server `getLog` buffer                                                  |
 
 ## Requirements
 
-- A real interactive TTY — do not pipe stdout
+- A real interactive TTY. Do not pipe stdout.
 - For static analysis: a readable MongoDB log file
 - For live tabs: a reachable MongoDB and a selected connection
 
 ## Start here
 
-1. Install the binary — [Installation](/docs/installation)
-2. Open the dashboard — [Getting started](/docs/getting-started)
-3. Add a live connection when you need Live Ops, Replication, or Indexes — [Connections](/docs/connections)
+1. Install the binary. [Installation](/docs/installation)
+2. Open the dashboard. [Getting started](/docs/getting-started)
+3. Add a live connection when you need Live Ops, Replication, or Indexes. [Connections](/docs/connections)
 
 <Cards>
   <Card
@@ -53,14 +53,6 @@ Dashboard tabs (`1`–`5`, or Tab / Shift+Tab):
     href="/docs/connections"
     description="Save profiles, Static vs Live, and CLI ephemeral connect"
   />
-  <Card
-    title="CLI flags"
-    href="/docs/cli"
-    description="Startup flags for logs and live connect"
-  />
-  <Card
-    title="Keyboard shortcuts"
-    href="/docs/shortcuts"
-    description="Global and per-tab keys"
-  />
+  <Card title="CLI flags" href="/docs/cli" description="Startup flags for logs and live connect" />
+  <Card title="Keyboard shortcuts" href="/docs/shortcuts" description="Global and per-tab keys" />
 </Cards>

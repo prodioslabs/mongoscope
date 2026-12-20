@@ -6,7 +6,7 @@ export type LiveConnectionSnapshot = {
   status: LiveConnectionStatus
   /** Profile id currently associated with this snapshot (may be set while connecting/error). */
   connectionId: string | null
-  /** Always a string — never Error/undefined — safe for OpenTUI `<text content>`. */
+  /** Always a string. Never Error/undefined. Safe for OpenTUI `<text content>`. */
   errorMessage: string
   generation: number
 }

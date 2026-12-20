@@ -93,7 +93,7 @@ export function createLiveConnectionManager(
     try {
       await client.close(true)
     } catch {
-      // Discard close errors — caller already owns the transition.
+      // Discard close errors. Caller already owns the transition.
     }
   }
 

@@ -154,10 +154,10 @@ Dialog chrome may bind `escape` to a close command when that is the shared overl
 
 Load the matching skill before non-trivial work in that area:
 
-| Need | Skill |
-| ---- | ----- |
-| OpenTUI components, keymap, layout, React bindings, testing helpers | `.agents/skills/opentui/SKILL.md` |
-| Smoke / debug the interactive TUI in a controlled terminal | `.agents/skills/interactive-testing/SKILL.md` |
+| Need                                                                | Skill                                         |
+| ------------------------------------------------------------------- | --------------------------------------------- |
+| OpenTUI components, keymap, layout, React bindings, testing helpers | `.agents/skills/opentui/SKILL.md`             |
+| Smoke / debug the interactive TUI in a controlled terminal          | `.agents/skills/interactive-testing/SKILL.md` |
 
 Product docs under `docs/content/docs/` (and root / `docs/` READMEs) follow [Docs content writing](#docs-content-writing) in this file — there is no separate docs skill.
 
@@ -174,18 +174,18 @@ Product docs under `docs/content/docs/` (and root / `docs/` READMEs) follow [Doc
 
 Put code next to its only consumer; promote on a second real consumer. Domain stays outside `app/`; React/OpenTUI stays inside `app/`.
 
-| Kind of code                                                 | Where it goes                                                                                                                                                 | Must not                        |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Kind of code                                                 | Where it goes                                                                                                                                                                   | Must not                        |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
 | Domain logic (pure, no OpenTUI)                              | Top-level `src/<domain>/` — today: `connections`, `parser`, `query-patterns`, `indexes`, `live-ops`, `live-connection`, `log-tail`, `log-time-range`, `profiler`, `replication` | Import from `app/`              |
-| Domain types                                                 | Colocated `types.ts` in that domain folder (e.g. `src/connections/types.ts`)                                                                                  | Central `lib/types.ts` dump     |
-| Cross-domain pure utils                                      | `src/lib/` by concern                                                                                                                                         | Import domain modules           |
-| OpenTUI shell, screens, stores, shortcuts, theme, app config | `src/app/`                                                                                                                                                    | Own domain business rules       |
-| TUI-only helpers                                             | `src/app/lib/`                                                                                                                                                | Live in `src/lib/`              |
-| React Query / UI data hooks                                  | `src/app/queries/`                                                                                                                                            | Sit at top-level `src/queries/` |
-| Feature screens + feature-private presentation               | `src/app/components/<feature>/<name>/`                                                                                                                        | Premature extract to shared     |
-| Shared widgets / primitives (2+ features)                    | `src/app/components/<name>/` or `ui/`                                                                                                                         | Feature-private helpers         |
-| Process entry (yargs)                                        | `src/cli/`                                                                                                                                                    | App UI                          |
-| Tests                                                        | Colocated `*.test.ts` next to source                                                                                                                          | Separate `tests/` tree          |
+| Domain types                                                 | Colocated `types.ts` in that domain folder (e.g. `src/connections/types.ts`)                                                                                                    | Central `lib/types.ts` dump     |
+| Cross-domain pure utils                                      | `src/lib/` by concern                                                                                                                                                           | Import domain modules           |
+| OpenTUI shell, screens, stores, shortcuts, theme, app config | `src/app/`                                                                                                                                                                      | Own domain business rules       |
+| TUI-only helpers                                             | `src/app/lib/`                                                                                                                                                                  | Live in `src/lib/`              |
+| React Query / UI data hooks                                  | `src/app/queries/`                                                                                                                                                              | Sit at top-level `src/queries/` |
+| Feature screens + feature-private presentation               | `src/app/components/<feature>/<name>/`                                                                                                                                          | Premature extract to shared     |
+| Shared widgets / primitives (2+ features)                    | `src/app/components/<name>/` or `ui/`                                                                                                                                           | Feature-private helpers         |
+| Process entry (yargs)                                        | `src/cli/`                                                                                                                                                                      | App UI                          |
+| Tests                                                        | Colocated `*.test.ts` next to source                                                                                                                                            | Separate `tests/` tree          |
 
 Reuse ladder:
 
@@ -294,16 +294,16 @@ function LogFileSection({ ... }: LogFileSectionProps) {
 
 ## Docs content writing
 
-Match the style of the existing MDX under `docs/content/docs/`. Prefer editing an existing page over inventing a new form. Verify every flag, key, default, path, poll interval, and version against `src/`, `install.sh`, `--help`, and in-app shortcuts (`?`) — never from memory.
+Match the style of the existing MDX under `docs/content/docs/`. Prefer editing an existing page over inventing a new form. Verify every flag, key, default, path, poll interval, and version against `src/`, `install.sh`, `--help`, and in-app shortcuts (`?`). Never from memory.
 
 ### Layout and sidebar
 
-| Path | Role |
-| ---- | ---- |
-| `docs/content/docs/*.mdx` | Product pages (Fumadocs MDX) |
-| `docs/content/docs/meta.json` | Sidebar order and `---Section---` dividers |
-| `docs/README.md` | Docs package front door (dev / build) |
-| Root `README.md` | Install + TUI quickstart (keep in sync with installation / getting-started / CLI) |
+| Path                          | Role                                                                              |
+| ----------------------------- | --------------------------------------------------------------------------------- |
+| `docs/content/docs/*.mdx`     | Product pages (Fumadocs MDX)                                                      |
+| `docs/content/docs/meta.json` | Sidebar order and `---Section---` dividers                                        |
+| `docs/README.md`              | Docs package front door (dev / build)                                             |
+| Root `README.md`              | Install + TUI quickstart (keep in sync with installation / getting-started / CLI) |
 
 When adding, removing, or renaming a page, update `meta.json` in the same change.
 
@@ -327,7 +327,7 @@ description: One line — reader job or what the page covers
 
 Opening paragraph: who/when to use this page (imperative or “Use X to …”).
 
-## Prerequisites   <!-- tab / how-to pages; skip on pure reference if nothing to list -->
+## Prerequisites <!-- tab / how-to pages; skip on pure reference if nothing to list -->
 
 ## …sections as ## only…
 ```
@@ -343,15 +343,15 @@ Opening paragraph: who/when to use this page (imperative or “Use X to …”).
 
 ### Page roles (mirror what we already ship)
 
-| Role | Examples | Pattern |
-| ---- | -------- | ------- |
-| Overview | `index.mdx` | Who it is for, tab map, requirements, “Start here” numbered path, optional `<Cards>` / `<Card>` to next pages |
-| Install | `installation.mdx` | Platforms table → curl steps → verify → pin/env → archives → update/uninstall → contributors |
-| Quickstart | `getting-started.mdx` | Prerequisites → numbered first success → expected result → global keys → edge cases (permissions) |
-| Connections / setup | `connections.mdx` | Prerequisites → how to open UI → Static vs Live → persistence vs CLI ephemeral |
-| Tab how-to | `slow-queries`, `live-ops`, `replication`, `indexes`, `logs` | Prerequisites → data source / refresh → key tables → important limits (permissions, poll interval, what the tab does **not** do) |
-| Concept | `indexing-guide.mdx` | Mental model + mongosh examples; point at tab pages for MongoScope UI, do not duplicate shortcut tables |
-| Reference | `cli.mdx`, `shortcuts.mdx`, `themes.mdx` | Exact flags/keys/names and defaults; `shortcuts.mdx` defers to in-app `?` as authoritative |
+| Role                | Examples                                                     | Pattern                                                                                                                          |
+| ------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Overview            | `index.mdx`                                                  | Who it is for, tab map, requirements, “Start here” numbered path, optional `<Cards>` / `<Card>` to next pages                    |
+| Install             | `installation.mdx`                                           | Platforms table → curl steps → verify → pin/env → archives → update/uninstall → contributors                                     |
+| Quickstart          | `getting-started.mdx`                                        | Prerequisites → numbered first success → expected result → global keys → edge cases (permissions)                                |
+| Connections / setup | `connections.mdx`                                            | Prerequisites → how to open UI → Static vs Live → persistence vs CLI ephemeral                                                   |
+| Tab how-to          | `slow-queries`, `live-ops`, `replication`, `indexes`, `logs` | Prerequisites → data source / refresh → key tables → important limits (permissions, poll interval, what the tab does **not** do) |
+| Concept             | `indexing-guide.mdx`                                         | Mental model + mongosh examples; point at tab pages for MongoScope UI, do not duplicate shortcut tables                          |
+| Reference           | `cli.mdx`, `shortcuts.mdx`, `themes.mdx`                     | Exact flags/keys/names and defaults; `shortcuts.mdx` defers to in-app `?` as authoritative                                       |
 
 Root `README.md`: bold one-line opener, working install example in the first lines, two-column tables, no `$` prompts; deeper detail links into `/docs`.
 

@@ -11,7 +11,7 @@ type StatsCardProps = {
 
 /**
  * Equal-sized KPI card matching Live Ops sidebar boxes (connections / queued ops /
- * lock waits): bordered panel, bold muted label inside, value below — not a border title.
+ * lock waits): bordered panel, bold muted label inside, value below. Not a border title.
  */
 export function StatsCard({ label, value, icon, valueColor }: StatsCardProps) {
   const theme = useTheme((s) => s.theme)

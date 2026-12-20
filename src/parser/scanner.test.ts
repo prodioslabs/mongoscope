@@ -143,7 +143,7 @@ describe('scanBytes', () => {
 
   it('falls back to JSON.parse for reordered fields', () => {
     const store = new LogStore('mem://reorder')
-    // Valid mongod-like object but field order differs — hot path fails, JSON works
+    // Valid mongod-like object but field order differs. Hot path fails, JSON works
     const reordered =
       '{"s":"I","c":"COMMAND","id":9,"ctx":"c1","msg":"hi","t":{"$date":"2024-01-01T00:00:00.000Z"}}'
     scanBytes(store, encoder.encode(`${reordered}\n`))

@@ -139,7 +139,7 @@ async function readLastCompleteLine(
   }
   const lineStart = begin + 1
   if (start > 0 && begin < 0) {
-    // Line extends before the probe window — treat as incomplete.
+    // Line extends before the probe window. Treat as incomplete.
     return null
   }
   return Uint8Array.from(slice.subarray(lineStart, end))

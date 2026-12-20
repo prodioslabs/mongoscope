@@ -28,7 +28,7 @@ export function ThemeProvider({ mode, theme: themeName, children }: ThemeProvide
 
   useEffect(
     function syncModeFromProps() {
-      // Hydrate (no persist) — matches theme prop sync; user toggles go through setMode.
+      // Hydrate (no persist). Matches theme prop sync; user toggles go through setMode.
       if (mode === 'dark' || mode === 'light') {
         hydrate({ mode })
       }

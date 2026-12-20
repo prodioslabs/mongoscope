@@ -3,7 +3,7 @@ import type { WriteConcernView } from './types'
 
 /**
  * Normalize getDefaultRWConcern (or serverStatus.defaultRWConcern) into a display view.
- * Does not invent a majority-specific wait metric — that is not cleanly available read-only.
+ * Does not invent a majority-specific wait metric. That is not cleanly available read-only.
  */
 export function normalizeWriteConcern(raw: unknown): WriteConcernView {
   if (!isRecord(raw)) {

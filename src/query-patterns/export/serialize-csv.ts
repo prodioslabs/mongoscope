@@ -132,7 +132,5 @@ function neutralizeFormula(value: string): string {
 }
 
 function needsCsvQuotes(value: string): boolean {
-  return (
-    value.includes(',') || value.includes('"') || value.includes('\n') || value.includes('\r')
-  )
+  return value.includes(',') || value.includes('"') || value.includes('\n') || value.includes('\r')
 }

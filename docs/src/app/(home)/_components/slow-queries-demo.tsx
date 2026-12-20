@@ -52,7 +52,7 @@ export function SlowQueriesDemo({ className }: SlowQueriesDemoProps) {
       title="Slow Queries"
       badge="Static + Live"
       docsHref={`${docsRoute}/slow-queries`}
-      description="Groups slow log lines into query shapes. Sort by count, avg ms, plan, or regression (`g`, static). Open a row for details — History compares early vs late in the current log tail."
+      description="Groups slow log lines into query shapes. Sort by count, avg ms, plan, or regression (`g`, static). Open a row for details. History compares early vs late in the current log tail."
       keys={{
         c: () => setSlowSort('count'),
         a: () => setSlowSort('avg'),

@@ -20,15 +20,15 @@ Agent writing standards for MDX pages live in the root [AGENTS.md](../AGENTS.md)
 | `src/`              | App Router, layouts, search, UI components                     |
 | `src/lib/source.ts` | Fumadocs MDX content source                                    |
 
-| Script                   | Purpose                                      |
-| ------------------------ | -------------------------------------------- |
-| `bun run dev`            | Generate icon/themes, then local hot reload  |
-| `bun run generate:themes`| Regenerate `tui-themes.ts` from TUI assets   |
-| `bun run build`          | Production build                             |
-| `bun run start`          | Serve the production build                   |
-| `bun run lint`           | Oxlint                                       |
-| `bun run format`         | Oxfmt write                                  |
-| `bun run types:check`    | Next typegen + `tsc`                         |
+| Script                    | Purpose                                     |
+| ------------------------- | ------------------------------------------- |
+| `bun run dev`             | Generate icon/themes, then local hot reload |
+| `bun run generate:themes` | Regenerate `tui-themes.ts` from TUI assets  |
+| `bun run build`           | Production build                            |
+| `bun run start`           | Serve the production build                  |
+| `bun run lint`            | Oxlint                                      |
+| `bun run format`          | Oxfmt write                                 |
+| `bun run types:check`     | Next typegen + `tsc`                        |
 
 ## Quick start
 

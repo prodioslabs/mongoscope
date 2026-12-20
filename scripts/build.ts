@@ -207,7 +207,7 @@ async function main(): Promise<void> {
   const version = packageVersion()
   const all = wantAllTargets()
 
-  // Fresh tree — drop stale ELF / prior release artifacts.
+  // Fresh tree. Drop stale ELF / prior release artifacts.
   rmSync(distDir, { recursive: true, force: true })
   mkdirSync(distDir, { recursive: true })
 

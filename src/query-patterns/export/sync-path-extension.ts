@@ -5,11 +5,7 @@ import { EXPORT_EXTENSIONS } from './types'
  * When the path is still the default (untouched), swap the trailing extension for the
  * selected format. Once the user edits the path, leave it alone.
  */
-export function syncPathExtension(
-  path: string,
-  format: ExportFormat,
-  pathEdited: boolean,
-): string {
+export function syncPathExtension(path: string, format: ExportFormat, pathEdited: boolean): string {
   if (pathEdited) {
     return path
   }

@@ -13,7 +13,7 @@ function createFakeClient(handlers: {
 }): MongoClientLike {
   const adminCommand: CommandHandler =
     handlers.adminCommand ??
-    (async function defaultAdminCommand(command) {
+    async function defaultAdminCommand(command) {
       if ('serverStatus' in command) {
         return serverStatusProcess
       }
@@ -24,7 +24,7 @@ function createFakeClient(handlers: {
         return diagnosticLinux
       }
       throw new Error(`unexpected admin command ${JSON.stringify(command)}`)
-    })
+    }
 
   return {
     async connect() {},

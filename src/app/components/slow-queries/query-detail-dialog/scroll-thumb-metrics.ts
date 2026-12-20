@@ -1,5 +1,5 @@
 export type ScrollThumbMetrics = {
-  /** False when content fits the viewport — no indicator (matches OpenTUI ScrollBar / welcome-screen). */
+  /** False when content fits the viewport. No indicator (matches OpenTUI ScrollBar / welcome-screen). */
   visible: boolean
   /** Track height used for thumbSize/thumbOffset (usually the viewport row count). */
   trackRows: number
@@ -36,8 +36,7 @@ export function scrollThumbMetrics(
     ? Math.max(0, Math.min(maxScroll, Math.floor(scrollOffset)))
     : 0
   const maxThumbOffset = track - thumbSize
-  const thumbOffset =
-    maxScroll === 0 ? 0 : Math.round((clampedOffset / maxScroll) * maxThumbOffset)
+  const thumbOffset = maxScroll === 0 ? 0 : Math.round((clampedOffset / maxScroll) * maxThumbOffset)
 
   return {
     visible: true,

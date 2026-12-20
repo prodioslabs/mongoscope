@@ -51,7 +51,7 @@ export const SLOW_QUERIES_SHORTCUTS: readonly Shortcut[] = [
   {
     keys: 's',
     helpLabel:
-      'Static: log tail size (last N lines; clears an active time range). Live: profiler sample window (newest system.profile docs — 10k / 25k / 50k / 100k / 250k / custom)',
+      'Static: log tail size (last N lines; clears an active time range). Live: profiler sample window (newest system.profile docs: 10k / 25k / 50k / 100k / 250k / custom)',
     footerLabel: 'samples',
     bindings: [{ key: 's', cmd: 'slow-queries.open-tail' }],
   },
@@ -64,7 +64,7 @@ export const SLOW_QUERIES_SHORTCUTS: readonly Shortcut[] = [
   },
   {
     keys: 'e',
-    helpLabel: 'Live only: enable profiler for selected DB (confirm — profile:1 + slowms)',
+    helpLabel: 'Live only: enable profiler for selected DB (confirm; profile:1 + slowms)',
     footerLabel: 'enable',
     bindings: [{ key: 'e', cmd: 'slow-queries.enable-open' }],
   },

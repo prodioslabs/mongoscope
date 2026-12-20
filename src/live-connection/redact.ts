@@ -1,5 +1,5 @@
 const MONGODB_URI_PATTERN = /mongodb(?:\+srv)?:\/\/[^\s'"`]+/gi
-/** user:pass@host — catch credential userinfo even when scheme was stripped */
+/** user:pass@host. Catch credential userinfo even when scheme was stripped */
 const USERINFO_AT_HOST_PATTERN = /\b[^/\s:'"`]+:[^/\s@'"`]+@[^\s'"`/]+/g
 
 /**

@@ -116,7 +116,7 @@ export async function buildQueryPatternStore(
   const indexMarkers: IndexMarker[] = []
   let processed = 0
 
-  // mem:// paths are used in unit tests without a real file — skip disk reads
+  // mem:// paths are used in unit tests without a real file. Skip disk reads
   const isMemory = store.path.startsWith('mem://')
 
   const fh = isMemory ? null : await open(store.path, 'r')

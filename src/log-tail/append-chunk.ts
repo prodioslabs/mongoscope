@@ -8,7 +8,7 @@ const CHAR_CR = 0x0d
 /**
  * Live-tail ingest: same carry/newline contract as {@link scanBuffer}, but
  * appends into a ring instead of an unbounded LogStore. Never flushes a
- * trailing partial line — callers retain `carry` across polls.
+ * trailing partial line. Callers retain `carry` across polls.
  */
 export function appendTailChunk(
   ring: LogLineRingBuffer,

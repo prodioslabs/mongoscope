@@ -8,14 +8,14 @@ import { InstallPlatformPicker } from './install-platform-picker'
 import { Kbd } from './kbd'
 import { HomeSection, SectionHeading } from './section'
 
-/** Labels sit outside the highlighter — Shiki comment tokens fail WCAG AA on the dark code bg. */
+/** Labels sit outside the highlighter. Shiki comment tokens fail WCAG AA on the dark code bg. */
 const pointExamples = [
   {
-    label: 'Offline — parse a log file',
+    label: 'Offline: parse a log file',
     code: 'mongoscope --log-path ./mongod.log',
   },
   {
-    label: 'Live — session-only connection',
+    label: 'Live: session-only connection',
     code: 'mongoscope --uri mongodb://localhost:27017',
   },
 ] as const
@@ -32,7 +32,7 @@ export function InstallSteps() {
         id="install-heading"
         eyebrow="Up in a minute"
         title="Install, point, explore."
-        description="No server, no agent, no port. Bring a log file or a connection string."
+        description="Bring a log file or a connection string. MongoScope needs no server, no agent, and no port."
       />
 
       <ol className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
@@ -46,7 +46,7 @@ export function InstallSteps() {
         <Step
           number={2}
           title="Point it at something"
-          description="Analyse a log file offline, or connect live."
+          description="Analyze a log file offline, or connect live."
         >
           <div className="flex flex-col gap-3">
             {pointExamples.map((example) => (

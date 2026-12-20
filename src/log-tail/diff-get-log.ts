@@ -1,7 +1,7 @@
 export type GetLogDiffResult = {
   /** Lines in `current` that are new since `previous` (oldest → newest). */
   newLines: string[]
-  /** No overlap found — server RAM ring likely rotated past our previous window. */
+  /** No overlap found. Server RAM ring likely rotated past our previous window. */
   wrapped: boolean
 }
 

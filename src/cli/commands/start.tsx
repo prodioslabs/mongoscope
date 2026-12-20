@@ -8,13 +8,13 @@ function applyOptions(args: Argv) {
     .option('log-path', {
       type: 'string',
       description:
-        'Parse this MongoDB log file on startup and skip Welcome (must be an existing file)',
+        'Parse this MongoDB log file on startup and skip Welcome (must be an existing file; gzip is decompressed to a temp file, 128 MiB limit)',
     })
     .option('log-dir', {
       type: 'string',
       default: '.',
       description:
-        'Extra directory listed on Welcome alongside platform log folders (default: current directory)',
+        'Extra directory listed on Welcome alongside platform log folders (default: current directory; not searched recursively)',
     })
     .option('uri', {
       type: 'string',

@@ -36,9 +36,14 @@ export function serializeSlowQueriesMarkdown(document: SlowQueriesExportDocument
     lines.push('', '## Query detail')
     for (let i = 0; i < patterns.length; i++) {
       const pattern = patterns[i]!
-      lines.push('', `### ${i + 1}. ${escapeInline(pattern.namespace)} · ${escapeInline(pattern.op)}`)
+      lines.push(
+        '',
+        `### ${i + 1}. ${escapeInline(pattern.namespace)} · ${escapeInline(pattern.op)}`,
+      )
       lines.push(`- shape: ${escapeInline(pattern.shape)}`)
-      lines.push(`- count: ${pattern.count} · avgMs: ${pattern.avgMs} · totalMs: ${pattern.totalDurationMs}`)
+      lines.push(
+        `- count: ${pattern.count} · avgMs: ${pattern.avgMs} · totalMs: ${pattern.totalDurationMs}`,
+      )
       if (pattern.detail == null) {
         lines.push('- detail: unavailable')
         continue

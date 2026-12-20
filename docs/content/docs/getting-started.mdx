@@ -7,7 +7,7 @@ Open MongoScope, pick a log, and reach the dashboard.
 
 ## Prerequisites
 
-- MongoScope installed — see [Installation](/docs/installation)
+- MongoScope installed. See [Installation](/docs/installation)
 - A real interactive TTY (do not pipe stdout)
 - Optional: a readable MongoDB log file, or a live MongoDB URI for later tabs
 
@@ -25,9 +25,11 @@ mongoscope
    - Windows: no packaged default folder is listed; use `--log-dir` or `--log-path`, or the log folder inside the MongoDB install directory (see `systemLog.path` in `mongod.cfg`).
 3. Press Enter to parse the most recent lines and open the dashboard.
 
-If no listed folder has a MongoDB-like log, Welcome shows a muted empty state with the absolute paths checked, how to pass `--log-path` / `--log-dir` (or run from the log’s folder), how to find `systemLog.path` / `getCmdLineOpts`, and that Docker and Atlas users need to export a file first.
+Welcome lists files in those folders only. It does not search subfolders. A name matches when it ends in `.log` or starts with `mongod.log` or `mongos.log`, including rotated names such as `mongod.log.1` and `mongod.log.1.gz`. Files are sorted newest first. Gzip files are decompressed on read to a temporary file, with a 128 MiB decompressed size limit. bzip2, zstd, and xz are listed when the name matches, but they are not decompressed.
 
-Only the tail of the file is read, so large production logs open quickly. Default tab: **Slow Queries** with a static (log-derived) source.
+If no listed folder has a MongoDB-like log, Welcome shows a muted empty state with the absolute paths checked, how to pass `--log-path` / `--log-dir` (or run from the log’s folder), that folders are not searched recursively, how to find `systemLog.path` / `getCmdLineOpts`, and that Docker and Atlas users need to export a file first.
+
+Plain logs: only the tail is read (up to 128 MiB), so large production logs open quickly. Gzip logs are fully decompressed to a temporary file first; if the decompressed size exceeds 128 MiB, the open fails. Default tab: **Slow Queries** with a static (log-derived) source.
 
 Expected result: the dashboard with tabs Slow Queries · Live Ops · Replication · Indexes · Logs.
 
@@ -52,13 +54,13 @@ mongoscope --log-path mongod.log.sample
 
 ## Use the dashboard
 
-| Goal | Action |
-| ---- | ------ |
-| Switch tabs | Press `1`–`5`, or Tab / Shift+Tab |
-| Open help | Press `?` |
-| Open the command palette | Press `Ctrl+K` |
-| Manage live connections | Press `c` where DbSelector is shown, or Ctrl+K → Manage connections |
-| Toggle Static vs Live on Slow Queries / Logs | Press `l` when a connection is selected |
+| Goal                                         | Action                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| Switch tabs                                  | Press `1`–`5`, or Tab / Shift+Tab                                   |
+| Open help                                    | Press `?`                                                           |
+| Open the command palette                     | Press `Ctrl+K`                                                      |
+| Manage live connections                      | Press `c` where DbSelector is shown, or Ctrl+K → Manage connections |
+| Toggle Static vs Live on Slow Queries / Logs | Press `l` when a connection is selected                             |
 
 With no saved profiles, Live Ops, Replication, and Indexes show an inline add form. After you select a connection, Slow Queries and Logs can switch between **Static** (log file) and **Live** (server) with `l`.
 
@@ -66,13 +68,13 @@ Details: [Connections](/docs/connections).
 
 ## Global keys
 
-| Key | Action |
-| --- | ------ |
-| `?` | Help |
-| `Ctrl+K` | Command palette |
-| `m` | Toggle light / dark |
-| `t` | Cycle theme |
-| `q` | Quit |
+| Key      | Action              |
+| -------- | ------------------- |
+| `?`      | Help                |
+| `Ctrl+K` | Command palette     |
+| `m`      | Toggle light / dark |
+| `t`      | Cycle theme         |
+| `q`      | Quit                |
 
 Full reference: [Keyboard shortcuts](/docs/shortcuts).
 
@@ -80,18 +82,18 @@ Full reference: [Keyboard shortcuts](/docs/shortcuts).
 
 On Linux package installs, `/var/log/mongodb` is often root-owned. Welcome lists each existing candidate directory with an ordinary (non-root) process. Homebrew log directories under `$(brew --prefix)/var/log/mongodb` are usually user-writable.
 
-| State | Message shown |
-| ----- | ------------- |
-| Loading | `Looking for logs...` |
-| No files in any checked folder | Muted empty-state block (paths checked, how to point MongoScope at a log, how to find `systemLog.path` / `getCmdLineOpts`, Docker/Atlas export note) |
-| Empty section (readable, no MongoDB-like logs; only when another section has files) | `No log files found` |
-| `--log-dir` missing | `Directory does not exist — pick a different path or confirm MongoDB's log location on this system` |
-| Permission denied (directory) | `Permission denied — cannot read this directory` |
-| Other I/O failure | The underlying error message from the filesystem |
+| State                                                                               | Message shown                                                                                                                                        |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loading                                                                             | `Looking for logs...`                                                                                                                                |
+| No files in any checked folder                                                      | Muted empty-state block (paths checked, how to point MongoScope at a log, how to find `systemLog.path` / `getCmdLineOpts`, Docker/Atlas export note) |
+| Empty section (readable, no MongoDB-like logs; only when another section has files) | `No log files found`                                                                                                                                 |
+| `--log-dir` missing                                                                 | `Directory does not exist. Pick a different path or confirm MongoDB's log location on this system`                                                   |
+| Permission denied (directory)                                                       | `Permission denied. Cannot read this directory`                                                                                                      |
+| Other I/O failure                                                                   | The underlying error message from the filesystem                                                                                                     |
 
 When a selected **file** is unreadable, Welcome shows:
 
-`Permission denied reading this log file — press r to retry with sudo`
+`Permission denied reading this log file. Press r to retry with sudo.`
 
 ### Retry with sudo
 
@@ -109,22 +111,22 @@ Confirm dialog (exact copy):
 - `The app itself will not run as root.`
 - Prompt: `enter confirm · esc cancel` (while waiting: `waiting for sudo…`)
 
-Confirming suspends the TUI briefly, runs `sudo -- ls …` or `sudo -- tail …` with an interactive password prompt, then resumes. Approval is **session-scoped per directory**: after a successful elevate for that directory, further list/read retries in the same process skip the confirm dialog (`sudo` may still prompt if the OS credential cache expired).
+Confirming suspends the TUI briefly and resumes after an interactive password prompt. Listing runs `sudo -- ls …`. A plain log read runs `sudo -- head …` then `sudo -- tail …`. A gzip log read runs `sudo -- head …` then `sudo -- cat …` because gzip cannot be tailed. Approval is **session-scoped per directory**: after a successful elevate for that directory, further list/read retries in the same process skip the confirm dialog (`sudo` may still prompt if the OS credential cache expired).
 
 Elevation applies only to Welcome’s log-directory listing and log-file read path. Live connect, credential storage, kill-op, profiler, and config do **not** request elevation.
 
-| Situation | Message | What to do |
-| --------- | ------- | ---------- |
-| Wrong password / sudo policy deny | `Incorrect password or sudo denied.` | Press `r` again, or fix sudoers / use a readable `--log-dir` |
-| Esc / cancel before or during elevate | `Elevated access cancelled.` | Press `r` when ready to try again |
-| `sudo` not on `PATH` | `sudo is not available on this system.` | Install `sudo`, or copy logs into a user-readable `--log-dir` |
-| No response within ~90s | `Timed out waiting for sudo. Try again.` | Press `r` and complete the password prompt promptly |
-| Other elevate failure | `Elevated access failed.` (or a more specific error when available) | Retry, or use an accessible log path |
+| Situation                             | Message                                                             | What to do                                                    |
+| ------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Wrong password / sudo policy deny     | `Incorrect password or sudo denied.`                                | Press `r` again, or fix sudoers / use a readable `--log-dir`  |
+| Esc / cancel before or during elevate | `Elevated access cancelled.`                                        | Press `r` when ready to try again                             |
+| `sudo` not on `PATH`                  | `sudo is not available on this system.`                             | Install `sudo`, or copy logs into a user-readable `--log-dir` |
+| No response within ~90s               | `Timed out waiting for sudo. Try again.`                            | Press `r` and complete the password prompt promptly           |
+| Other elevate failure                 | `Elevated access failed.` (or a more specific error when available) | Retry, or use an accessible log path                          |
 
 `sudo` is optional. MongoScope runs without it; protected directories stay unreadable.
 
 ## Next steps
 
-- [Connections](/docs/connections) — save a profile and use live tabs
-- [Slow Queries](/docs/slow-queries) — patterns, profiling, and export
-- [CLI flags](/docs/cli) — skip Welcome or open with an ephemeral live URI
+- [Connections](/docs/connections): save a profile and use live tabs
+- [Slow Queries](/docs/slow-queries): patterns, profiling, and export
+- [CLI flags](/docs/cli): skip Welcome or open with an ephemeral live URI

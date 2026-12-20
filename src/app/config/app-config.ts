@@ -23,7 +23,7 @@ export function validateAppConfig(value: unknown): AppConfig {
     throw new Error('Invalid app config: theme must be a non-empty string')
   }
 
-  // Older configs omitted mode — default to dark rather than rejecting.
+  // Older configs omitted mode. Default to dark rather than rejecting.
   let mode: ThemeMode = DEFAULT_APP_CONFIG.mode
   if (record.mode !== undefined) {
     if (!isThemeMode(record.mode)) {

@@ -45,7 +45,7 @@ export function formatMemberMeta(priority: number | null, votes: number | null):
   return `priority ${p} • votes ${v}`
 }
 
-/** Short label for lag/heartbeat titles — first DNS label or host. */
+/** Short label for lag/heartbeat titles. First DNS label or host. */
 export function formatShortHost(hostPort: string): string {
   const host = hostPort.includes(':') ? hostPort.slice(0, hostPort.lastIndexOf(':')) : hostPort
   const firstLabel = host.split('.')[0]

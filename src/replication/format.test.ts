@@ -79,7 +79,7 @@ describe('horizontalBarString / verticalBarChartLines', () => {
     const lines = verticalBarChartLines([1, 4, 2], 4)
     expect(lines).toHaveLength(4)
     expect(lines.every((line) => line.length === 3)).toBe(true)
-    expect(lines[0]).toBe(' █ ') // top row — only the peak column
-    expect(lines[3]).toBe('███') // bottom row — all columns
+    expect(lines[0]).toBe(' █ ') // top row. Only the peak column
+    expect(lines[3]).toBe('███') // bottom row. All columns
   })
 })

@@ -49,7 +49,7 @@ const LOGS_CHROME_ROWS_STATIC = 14
 /** Extra chrome when live (fidelity note + DbSelector). */
 const LOGS_CHROME_ROWS_LIVE = 16
 
-const GET_LOG_FIDELITY_NOTE = 'getLog RAM buffer (~1024 events) — not a durable on-disk log'
+const GET_LOG_FIDELITY_NOTE = 'getLog RAM buffer (~1024 events). Not a durable on-disk log'
 
 export function LogsTab() {
   const theme = useTheme((s) => s.theme)
@@ -150,7 +150,7 @@ export function LogsTab() {
             run() {
               if (logsSource === 'live') {
                 showTransientStatus(
-                  `time range applies to static logs — press ${LOGS_TOGGLE_SOURCE_KEYS} for Static`,
+                  `time range applies to static logs; press ${LOGS_TOGGLE_SOURCE_KEYS} for Static`,
                 )
                 return
               }

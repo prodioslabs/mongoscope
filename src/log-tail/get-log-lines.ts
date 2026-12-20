@@ -2,7 +2,7 @@ import { isRecord } from '../lib/is-record'
 
 /**
  * Extract string log lines from a MongoDB `getLog: 'global'` command result.
- * The server returns at most ~1024 recent events from an in-RAM ring — not a durable file.
+ * The server returns at most ~1024 recent events from an in-RAM ring. Not a durable file.
  */
 export function extractGetLogLines(getLogRaw: unknown): string[] {
   if (!isRecord(getLogRaw)) {

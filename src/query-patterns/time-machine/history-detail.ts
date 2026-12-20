@@ -12,10 +12,10 @@ import { scoreFromComparison } from './regression'
 import { REGRESSION_MIN_SAMPLES, type IndexMarker, type PatternHistory } from './types'
 
 const HISTORY_LIVE_UNAVAILABLE_NOTICE =
-  'Query Time Machine is static log analysis only. Live system.profile has no durable history. Nothing is stored — open a mongod.log to compare early vs late in that file.'
+  'Query Time Machine is static log analysis only. Live system.profile has no durable history. Nothing is stored. Open a mongod.log to compare early vs late in that file.'
 
 const HISTORY_STATIC_DISCLAIMER =
-  'First seen slow in this log tail (ops above slowms only — not a true baseline). Same-period changes are correlation, not causation. Session-only; MongoScope does not store history.'
+  'First seen slow in this log tail (ops above slowms only; not a true baseline). Same-period changes are correlation, not causation. Session-only; MongoScope does not store history.'
 
 type HistoryDetailPattern = {
   namespace: string

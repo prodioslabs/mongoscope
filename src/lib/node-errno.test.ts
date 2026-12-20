@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  isFileNotFoundError,
-  isFsPermissionDeniedError,
-  isNodeErrnoException,
-} from './node-errno'
+import { isFileNotFoundError, isFsPermissionDeniedError, isNodeErrnoException } from './node-errno'
 
 function errno(code: string): NodeJS.ErrnoException {
   return Object.assign(new Error(code), { code })

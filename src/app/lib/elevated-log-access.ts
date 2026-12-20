@@ -1,5 +1,6 @@
 import type { CliRenderer } from '@opentui/core'
 import { randomBytes } from 'node:crypto'
+import { unlinkSync } from 'node:fs'
 import { chmod, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, normalize } from 'node:path'
@@ -59,7 +60,7 @@ export function elevatedFailureMessage(kind: ElevatedFailureKind): string {
 
 /**
  * Absolute paths only; reject any `..` segment before normalize/spawn.
- * Does not resolve symlinks — callers pass the path the user selected.
+ * Does not resolve symlinks. Callers pass the path the user selected.
  */
 export function validateElevatedPath(path: string): ElevatedResult<string> {
   if (path === '' || path.includes('\0')) {
@@ -91,7 +92,7 @@ function markDirectorySessionElevated(dir: string): void {
   sessionElevatedDirectories.add(validated.value)
 }
 
-/** Test helper — clears Welcome-session elevate approvals. */
+/** Test helper. Clears Welcome-session elevate approvals. */
 export function clearSessionElevatedDirectories(): void {
   sessionElevatedDirectories.clear()
 }
@@ -111,7 +112,7 @@ type RunElevatedCommandOptions = {
 
 /**
  * Suspend the TUI, run `sudo -- <argv…>` with inherited stdin/stderr (password prompt),
- * pipe stdout, then always resume — including cancel / timeout / error.
+ * pipe stdout, then always resume. Including cancel / timeout / error.
  */
 export async function runElevatedCommand(
   options: RunElevatedCommandOptions,
@@ -240,8 +241,10 @@ type MaterializeLogFileTailElevatedOptions = {
 }
 
 /**
- * Copy the last `maxBytes` of a log file via `sudo -- tail -c …` into a user-owned
- * `0600` temp file. Caller must unlink when done (session teardown).
+ * Copy a root-owned log into a user-owned `0600` temp file.
+ * Plain files use `sudo -- tail -c …`. Gzip is not seekable, so the compressed
+ * file is copied in full with `sudo -- cat` after a `head -c 2` magic peek.
+ * Caller must unlink when done (session teardown).
  */
 export async function materializeLogFileTailElevated(
   options: MaterializeLogFileTailElevatedOptions,
@@ -255,20 +258,34 @@ export async function materializeLogFileTailElevated(
     return { ok: false, kind: 'invalid_path', message: FAILURE_MESSAGE.invalid_path }
   }
 
-  const maxBytes = Math.max(1, Math.min(options.maxBytes ?? MAX_READ_BYTES, MAX_READ_BYTES))
-  const tailed = await runElevatedCommand({
+  const header = await runElevatedCommand({
     renderer: options.renderer,
-    argvAfterSudo: ['tail', '-c', String(maxBytes), validated.value],
+    argvAfterSudo: ['head', '-c', '2', validated.value],
     timeoutMs: options.timeoutMs,
     spawn: options.spawn,
   })
-  if (!tailed.ok) {
-    return tailed
+  if (!header.ok) {
+    return header
+  }
+
+  const looksLikeGzip =
+    header.value.length === 2 && header.value[0] === 0x1f && header.value[1] === 0x8b
+  const maxBytes = Math.max(1, Math.min(options.maxBytes ?? MAX_READ_BYTES, MAX_READ_BYTES))
+  const copied = await runElevatedCommand({
+    renderer: options.renderer,
+    argvAfterSudo: looksLikeGzip
+      ? ['cat', validated.value]
+      : ['tail', '-c', String(maxBytes), validated.value],
+    timeoutMs: options.timeoutMs,
+    spawn: options.spawn,
+  })
+  if (!copied.ok) {
+    return copied
   }
 
   const tempPath = join(tmpdir(), `mongoscope-elevated-${randomBytes(8).toString('hex')}.log`)
   try {
-    await writeFile(tempPath, tailed.value, { mode: 0o600 })
+    await writeFile(tempPath, copied.value, { mode: 0o600 })
     await chmod(tempPath, 0o600)
   } catch (error) {
     await unlink(tempPath).catch(() => undefined)
@@ -288,6 +305,18 @@ export async function unlinkElevatedTempFile(tempPath: string | null | undefined
     return
   }
   await unlink(tempPath).catch(() => undefined)
+}
+
+/** Sync unlink for process `exit` handlers, which cannot await. */
+export function unlinkElevatedTempFileSync(tempPath: string | null | undefined): void {
+  if (tempPath == null || tempPath === '') {
+    return
+  }
+  try {
+    unlinkSync(tempPath)
+  } catch {
+    // Best-effort cleanup on quit / Ctrl+C.
+  }
 }
 
 function defaultBunSpawn(
@@ -311,4 +340,3 @@ function defaultBunSpawn(
     },
   }
 }
-

@@ -7,10 +7,7 @@ import { parseSystemMetricsFromDiagnosticData } from './parse-system-metrics'
 import { parseProcessMetricsFromServerStatus } from './process-from-server-status'
 import type { HostMetricSample } from './types'
 
-function sampleFromFixtures(
-  diagnostic: unknown,
-  serverStatus: unknown,
-): HostMetricSample {
+function sampleFromFixtures(diagnostic: unknown, serverStatus: unknown): HostMetricSample {
   return mergeHostMetricSample(
     parseSystemMetricsFromDiagnosticData(diagnostic),
     parseProcessMetricsFromServerStatus(serverStatus),

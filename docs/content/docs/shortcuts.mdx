@@ -38,17 +38,17 @@ Welcome’s `r` is only bound on the Welcome screen. On the Logs tab, `r` is a c
 
 ## Slow Queries
 
-| Key                   | Action                                                                                      |
-| --------------------- | ------------------------------------------------------------------------------------------- |
-| `l`                   | Toggle Static / Live                                                                        |
-| `e`                   | Enable profiling (confirm dialog; level 1 + `slowms`, default 100)                          |
-| `c` / `a` / `p` / `g` | Sort by count / avg ms / plan / regression (`g`: static only; live sorts as 0)              |
-| Enter                 | Details                                                                                     |
-| `i`                   | Jump to Indexes with suggested vs existing index (from details)                             |
+| Key                   | Action                                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `l`                   | Toggle Static / Live                                                                                            |
+| `e`                   | Enable profiling (confirm dialog; level 1 + `slowms`, default 100)                                              |
+| `c` / `a` / `p` / `g` | Sort by count / avg ms / plan / regression (`g`: static only; live sorts as 0)                                  |
+| Enter                 | Details                                                                                                         |
+| `i`                   | Jump to Indexes with suggested vs existing index (from details)                                                 |
 | `s`                   | Static: log tail size (clears time range). Live: profiler sample window (default `100000`, clamp `1`–`1000000`) |
 | `b`                   | Static: time range (`now-`/`end-`/absolute/presets; resolves once). Live: switch to Static first                |
-| `[` / `]`             | Cycle databases (Live)                                                                      |
-| `x`                   | Export patterns (JSON / CSV / Markdown)                                                     |
+| `[` / `]`             | Cycle databases (Live)                                                                                          |
+| `x`                   | Export patterns (JSON / CSV / Markdown)                                                                         |
 
 `s` is Slow Queries only. On Indexes, `s` sorts by size; on Logs, `s` toggles the STORAGE pill; in Query Detail, `s` copies the suggested index.
 
@@ -71,15 +71,15 @@ Welcome’s `r` is only bound on the Welcome screen. On the Logs tab, `r` is a c
 
 ## Logs
 
-| Key                         | Action                                                      |
-| --------------------------- | ----------------------------------------------------------- |
-| `space`                     | Follow (disabled while a time range is active)              |
-| `/`                         | Search                                                      |
-| `f`                         | Custom filter                                               |
-| `c` / `w` / `r` / `n` / `s` | Category pills (COMMAND / WRITE / REPL / NETWORK / STORAGE) |
+| Key                         | Action                                                                                   |
+| --------------------------- | ---------------------------------------------------------------------------------------- |
+| `space`                     | Follow (disabled while a time range is active)                                           |
+| `/`                         | Search                                                                                   |
+| `f`                         | Custom filter                                                                            |
+| `c` / `w` / `r` / `n` / `s` | Category pills (COMMAND / WRITE / REPL / NETWORK / STORAGE)                              |
 | `b`                         | Static: time range dialog (fixed at apply; does not slide). Live: switch to Static first |
-| `x`                         | Clear active time range (Static, when a range is set)       |
-| `l`                         | Toggle Static / Live (when a connection is selected)        |
+| `x`                         | Clear active time range (Static, when a range is set)                                    |
+| `l`                         | Toggle Static / Live (when a connection is selected)                                     |
 
 ## Query Detail
 

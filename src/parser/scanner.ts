@@ -419,7 +419,7 @@ function ingestLine(
 ): void {
   const length = end - start
   if (length === 0) {
-    // Empty line — treat as raw blank
+    // Empty line. Treat as raw blank
     store.pushRaw({ offset: fileOffset, length: 0, text: '' })
     return
   }

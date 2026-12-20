@@ -20,7 +20,7 @@ export type QueryPattern = {
   sampleRow: number
   totalDurationMs: number
   /**
-   * Static log builds only. Live profiler patterns set this to null —
+   * Static log builds only. Live profiler patterns set this to null.
    * system.profile has no durable history for Time Machine.
    */
   history: PatternHistory | null

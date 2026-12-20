@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MONGODB_DEFAULT_LOG_DIR } from './list-log-files'
-import {
-  mongodbLogDirCandidates,
-  resolveHomebrewPrefix,
-} from './mongodb-log-dir-candidates'
+import { mongodbLogDirCandidates, resolveHomebrewPrefix } from './mongodb-log-dir-candidates'
 
 function existsSet(paths: string[]): (path: string) => boolean {
   const set = new Set(paths)

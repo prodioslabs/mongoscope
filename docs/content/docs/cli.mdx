@@ -20,40 +20,40 @@ bun start --help
 
 `bun link` exposes `mongoscope` on your `PATH` (same entry as `bun start`). `bun run build` produces a separate standalone binary at `dist/mongoscope`.
 
-| Flag | Description |
-| ---- | ----------- |
-| `-h`, `--help` | Print help and exit |
+| Flag              | Description                                                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `-h`, `--help`    | Print help and exit                                                                                                        |
 | `-v`, `--version` | Print version and exit. Release binaries use the embedded release version; development builds fall back to `package.json`. |
 
 ## Flags
 
-| Flag | Required | Default | Description |
-| ---- | -------- | ------- | ----------- |
-| `--log-dir` | No | `.` (current directory) | Extra directory listed on Welcome alongside platform log folders (Linux `/var/log/mongodb` when present; macOS Homebrew `$(brew --prefix)/var/log/mongodb` when present, and `/var/log/mongodb` on macOS when that directory exists) |
-| `--log-path` | No | — | Parse this MongoDB log file on startup and skip Welcome. Must be an existing file; invalid paths exit `1`. |
-| `--uri` | No | — | Ephemeral live connect for this session (**not** saved to the credential store) |
-| `--host` | With discrete flags | — | Host for a built URI |
-| `--port` | No | `27017` when building a URI | Port for a built URI |
-| `--username` | No | — | Username for a built URI |
-| `--password` | No | — | Password for a built URI (requires `--username`) |
-| `--auth-db` | No | — | `authSource` for a built URI |
+| Flag         | Required            | Default                     | Description                                                                                                                                                                                                                                                                                                       |
+| ------------ | ------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--log-dir`  | No                  | `.` (current directory)     | Extra directory listed on Welcome alongside platform log folders (Linux `/var/log/mongodb` when present; macOS Homebrew `$(brew --prefix)/var/log/mongodb` when present, and `/var/log/mongodb` on macOS when that directory exists). Only matching files in that folder are listed; subfolders are not searched. |
+| `--log-path` | No                  | —                           | Parse this MongoDB log file on startup and skip Welcome. Must be an existing file; invalid paths exit `1`. Gzip files are decompressed on read to a temporary file (128 MiB decompressed limit).                                                                                                                  |
+| `--uri`      | No                  | —                           | Ephemeral live connect for this session (**not** saved to the credential store)                                                                                                                                                                                                                                   |
+| `--host`     | With discrete flags | —                           | Host for a built URI                                                                                                                                                                                                                                                                                              |
+| `--port`     | No                  | `27017` when building a URI | Port for a built URI                                                                                                                                                                                                                                                                                              |
+| `--username` | No                  | —                           | Username for a built URI                                                                                                                                                                                                                                                                                          |
+| `--password` | No                  | —                           | Password for a built URI (requires `--username`)                                                                                                                                                                                                                                                                  |
+| `--auth-db`  | No                  | —                           | `authSource` for a built URI                                                                                                                                                                                                                                                                                      |
 
 ### Mutual exclusion
 
-Use **either** `--uri` **or** the discrete `--host` / `--port` / `--username` / `--password` / `--auth-db` set — not both. `--host` is required when any of the other discrete flags are set. Password without username fails.
+Use **either** `--uri` **or** the discrete `--host` / `--port` / `--username` / `--password` / `--auth-db` set, not both. `--host` is required when any of the other discrete flags are set. Password without username fails.
 
 ### Ephemeral connect
 
-CLI connection flags activate a session-only live connection (`cli-ephemeral`). Credentials are not written to `Bun.secrets` or `config.json`. Save a profile in the app when you need persistence — see [Connections](/docs/connections).
+CLI connection flags activate a session-only live connection (`cli-ephemeral`). Credentials are not written to `Bun.secrets` or `config.json`. Save a profile in the app when you need persistence. See [Connections](/docs/connections).
 
 ## Startup combinations
 
-| Flags | Behavior |
-| ----- | -------- |
-| No flags | Welcome screen |
-| `--log-path PATH` | Parse `PATH` (static Slow Queries / Logs), open dashboard |
-| Connection flags only | Open dashboard; Slow Queries and Logs start in Live mode |
-| `--log-path` + connection flags | Parse the log (static sources) and connect in parallel |
+| Flags                           | Behavior                                                  |
+| ------------------------------- | --------------------------------------------------------- |
+| No flags                        | Welcome screen                                            |
+| `--log-path PATH`               | Parse `PATH` (static Slow Queries / Logs), open dashboard |
+| Connection flags only           | Open dashboard; Slow Queries and Logs start in Live mode  |
+| `--log-path` + connection flags | Parse the log (static sources) and connect in parallel    |
 
 ## Examples
 

@@ -24,7 +24,7 @@ export type Theme = {
   readonly backgroundPanel: RGBA
   readonly backgroundElement: RGBA
   readonly backgroundMenu: RGBA
-  /** Fully transparent — inactive selection rows, clear cell backgrounds. */
+  /** Fully transparent. Inactive selection rows, clear cell backgrounds. */
   readonly transparent: RGBA
   /** Dimmed fullscreen overlay behind dialogs / palettes. */
   readonly overlayScrim: RGBA
@@ -218,7 +218,7 @@ export function resolveTheme(theme: ThemeJson, mode: 'dark' | 'light'): Theme {
   }
 
   if (resolved.overlayScrim === undefined) {
-    // Alpha 150/255 — matches prior dialog scrim RGBA.fromInts(0, 0, 0, 150)
+    // Alpha 150/255. Matches prior dialog scrim RGBA.fromInts(0, 0, 0, 150)
     resolved.overlayScrim = resolveColor('#00000096')
   }
 

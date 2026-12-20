@@ -20,7 +20,7 @@ export const LOGS_SHORTCUTS: readonly Shortcut[] = [
   },
   {
     keys: 'space',
-    helpLabel: 'Toggle follow (pin to newest lines — file tail or getLog)',
+    helpLabel: 'Toggle follow (pin to newest lines; file tail or getLog)',
     footerLabel: 'follow',
     bindings: [{ key: 'space', cmd: 'logs.toggle-follow' }],
   },

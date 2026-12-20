@@ -100,7 +100,7 @@ export function LogsDemo({ className }: LogsDemoProps) {
       docsHref={`${docsRoute}/logs`}
       description={
         <>
-          Tail the analysed log file, or poll <code className="font-mono text-[0.9em]">getLog</code>{' '}
+          Tail the analyzed log file, or poll <code className="font-mono text-[0.9em]">getLog</code>{' '}
           live. Toggle components, search, and pause the stream with <Kbd>space</Kbd>.
         </>
       }

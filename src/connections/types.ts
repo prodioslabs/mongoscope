@@ -18,7 +18,7 @@ export type ConnectionsBlob = {
 
 export type AddConnectionInput = {
   name: string
-  /** Full MongoDB connection URI — stored only inside the OS keychain blob. */
+  /** Full MongoDB connection URI. Stored only inside the OS keychain blob. */
   uri: string
   tags?: string[]
 }
